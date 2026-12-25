@@ -8,7 +8,29 @@ let currentScreen = 'setup';
   const STORAGE_SOUND = 'undercover-pass:sound';
   const STORAGE_SETUP = 'undercover-pass:setup';
   const STORAGE_CUSTOM = 'undercover-pass:custom-pairs';
+  const SETUP_SCHEMA_VERSION = 1;
+  const TOAST_MS = 1800;
   const PUBLIC_URL = 'https://peterkuo.github.io/undercover-pass/';
+  const ERROR_UI = {
+    'zh-TW': ['發生未預期錯誤，可重新載入或重設設定。', '重新載入', '重設設定'],
+    'zh-CN': ['发生未预期错误，可重新加载或重置设置。', '重新加载', '重置设置'],
+    en: ['Something unexpected happened. Reload or reset settings.', 'Reload', 'Reset Settings'],
+    ja: ['予期しないエラーが発生しました。再読み込みか設定リセットをお試しください。', '再読み込み', '設定をリセット'],
+    ko: ['예기치 않은 오류가 발생했습니다. 새로고침하거나 설정을 초기화하세요.', '새로고침', '설정 초기화'],
+    es: ['Ocurrió un error inesperado. Recarga o restablece los ajustes.', 'Recargar', 'Restablecer'],
+    pt: ['Ocorreu um erro inesperado. Recarregue ou redefina as opções.', 'Recarregar', 'Redefinir'],
+    fr: ['Une erreur inattendue est survenue. Rechargez ou réinitialisez.', 'Recharger', 'Réinitialiser'],
+    de: ['Ein unerwarteter Fehler ist aufgetreten. Neu laden oder zurücksetzen.', 'Neu laden', 'Zurücksetzen'],
+    it: ['Si è verificato un errore imprevisto. Ricarica o reimposta.', 'Ricarica', 'Reimposta'],
+    ru: ['Произошла непредвиденная ошибка. Перезагрузите или сбросьте настройки.', 'Перезагрузить', 'Сбросить'],
+    tr: ['Beklenmeyen bir hata oluştu. Yeniden yükleyin veya sıfırlayın.', 'Yeniden Yükle', 'Sıfırla'],
+    ar: ['حدث خطأ غير متوقع. أعد التحميل أو أعد ضبط الإعدادات.', 'إعادة تحميل', 'إعادة ضبط'],
+    hi: ['अप्रत्याशित त्रुटि हुई। पुनः लोड करें या सेटिंग रीसेट करें।', 'पुनः लोड', 'रीसेट करें'],
+    bn: ['অপ্রত্যাশিত ত্রুটি ঘটেছে। রিলোড করুন বা সেটিংস রিসেট করুন।', 'রিলোড', 'রিসেট'],
+    id: ['Terjadi kesalahan tak terduga. Muat ulang atau setel ulang.', 'Muat ulang', 'Setel ulang'],
+    vi: ['Đã xảy ra lỗi không mong muốn. Hãy tải lại hoặc đặt lại cài đặt.', 'Tải lại', 'Đặt lại'],
+    th: ['เกิดข้อผิดพลาดที่ไม่คาดคิด โปรดโหลดใหม่หรือรีเซ็ตการตั้งค่า', 'โหลดใหม่', 'รีเซ็ต']
+  };
   const THEMED_PACK_KEYS = ['nightmarket', 'party', 'comedy', 'workplace', 'movie', 'campus'];
   const MAX_CUSTOM_PAIRS = 30;
   const MAX_CUSTOM_LEN = 24;
@@ -148,13 +170,44 @@ let currentScreen = 'setup';
   }
 
   let toastTimer = null;
-  function showToast(msg) {
+  function showToast(msg, durationMs = TOAST_MS) {
     const el = $('toast');
+    if (!el) return;
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    toastTimer = setTimeout(() => el.classList.remove('show'), durationMs);
   }
+
+  let errorShown = false;
+  function syncErrorBoundaryText() {
+    const lang = (document.documentElement && document.documentElement.lang) || state.lang || 'en';
+    const [msg, reloadLbl, resetLbl] = ERROR_UI[lang] || ERROR_UI.en;
+    const msgEl = $('errorBoundaryMsg');
+    const reloadEl = $('btnErrorReload');
+    const resetEl = $('btnErrorReset');
+    if (msgEl) msgEl.textContent = msg;
+    if (reloadEl) reloadEl.textContent = reloadLbl;
+    if (resetEl) resetEl.textContent = resetLbl;
+  }
+
+  function showErrorBoundary(err) {
+    const text = String((err && (err.message || err)) || '');
+    if (/AbortError|ResizeObserver loop|Script error\.?$/i.test(text)) return;
+    if (errorShown) return;
+    errorShown = true;
+    const bar = $('errorBoundary');
+    if (!bar) return;
+    syncErrorBoundaryText();
+    bar.hidden = false;
+  }
+
+  window.addEventListener('error', (event) => {
+    showErrorBoundary(event.error || event.message);
+  });
+  window.addEventListener('unhandledrejection', (event) => {
+    showErrorBoundary(event.reason);
+  });
 
   function loadPreferences() {
     const savedSound = readStore(STORAGE_SOUND);
@@ -167,33 +220,45 @@ let currentScreen = 'setup';
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
-        if (Number.isInteger(parsed.playerCount) && parsed.playerCount >= 4 && parsed.playerCount <= 10) {
-          state.playerCount = parsed.playerCount;
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
+        const version = Number.isInteger(parsed.schemaVersion) ? parsed.schemaVersion : 0;
+        const migrated = version === SETUP_SCHEMA_VERSION ? parsed : {
+          schemaVersion: SETUP_SCHEMA_VERSION,
+          playerCount: parsed.playerCount,
+          spyCount: parsed.spyCount,
+          selectedPack: parsed.selectedPack,
+          customNames: parsed.customNames
+        };
+        if (Number.isInteger(migrated.playerCount) && migrated.playerCount >= 4 && migrated.playerCount <= 10) {
+          state.playerCount = migrated.playerCount;
         }
-        if (parsed.spyCount === 1 || parsed.spyCount === 2) {
-          state.spyCount = parsed.spyCount;
+        if (migrated.spyCount === 1 || migrated.spyCount === 2) {
+          state.spyCount = migrated.spyCount;
         }
         if (state.playerCount < 5) state.spyCount = 1;
-        const validPack = parsed.selectedPack === 'custom'
+        const validPack = migrated.selectedPack === 'custom'
           ? state.customPairs.length > 0
-          : (parsed.selectedPack && Object.hasOwn(WORD_PACKS, parsed.selectedPack));
+          : (migrated.selectedPack && Object.hasOwn(WORD_PACKS, migrated.selectedPack));
         if (validPack) {
-          state.selectedPack = parsed.selectedPack;
+          state.selectedPack = migrated.selectedPack;
         }
-        if (parsed.customNames && typeof parsed.customNames === 'object' && !Array.isArray(parsed.customNames)) {
+        if (migrated.customNames && typeof migrated.customNames === 'object' && !Array.isArray(migrated.customNames)) {
           const clean = {};
           for (let i = 0; i < 10; i++) {
-            const val = parsed.customNames[i];
+            const val = migrated.customNames[i];
             if (typeof val === 'string' && val.trim()) clean[i] = val.trim().slice(0, 12);
           }
           state.customNames = clean;
         }
-      } catch { /* Ignore corrupted setup preference */ }
+      } catch {
+        // Safely fall back to defaults if stored JSON is corrupted.
+      }
     }
   }
 
   function saveSetup() {
     writeStore(STORAGE_SETUP, JSON.stringify({
+      schemaVersion: SETUP_SCHEMA_VERSION,
       playerCount: state.playerCount,
       spyCount: state.spyCount,
       selectedPack: state.selectedPack,
@@ -288,6 +353,7 @@ let currentScreen = 'setup';
     $('btnTimerReset').setAttribute('aria-label', u('ariaTimerReset'));
     updateSoundUI();
     updateTimerUI();
+    syncErrorBoundaryText();
 
     if (typeof manualOverride === 'string') {
       buildLanguageSelect(manualOverride);
@@ -451,8 +517,10 @@ let currentScreen = 'setup';
   }
 
   // ==================== MODALS ====================
+  let lastRenameIdx = null;
   function openRenameModal(idx) {
     SFX.tap();
+    lastRenameIdx = idx;
     state.editingNameIdx = idx;
     $('renameAvatar').textContent = AVATARS[idx];
     $('renameInput').value = getPlayerName(idx);
@@ -464,8 +532,14 @@ let currentScreen = 'setup';
   }
 
   function closeRenameModal() {
+    const idx = lastRenameIdx;
     $('renameModal').hidden = true;
     state.editingNameIdx = null;
+    lastRenameIdx = null;
+    if (idx !== null) {
+      const chip = $('playerChips').children[idx];
+      if (chip && typeof chip.focus === 'function') chip.focus();
+    }
   }
 
   function openRestartModal() {
@@ -922,6 +996,7 @@ let currentScreen = 'setup';
     const maxPerCol = 5;
     const twoCols = state.players.length > 5;
     const rowH = twoCols ? 68 : 74;
+    const isRtl = state.lang === 'ar';
 
     state.players.forEach((p, i) => {
       const col = twoCols ? Math.floor(i / maxPerCol) : 0;
@@ -935,13 +1010,13 @@ let currentScreen = 'setup';
       ctx.fill();
 
       ctx.fillStyle = '#F8FAFC';
-      ctx.textAlign = 'left';
-      drawClippedText(ctx, `${p.avatar} ${p.name}`, x + 14, y + 35, w - 122, 21, 15, '700');
+      ctx.textAlign = isRtl ? 'right' : 'left';
+      drawClippedText(ctx, `${p.avatar} ${p.name}`, isRtl ? x + w - 14 : x + 14, y + 35, w - 122, 21, 15, '700');
 
       ctx.fillStyle = p.isSpy ? '#FB7185' : '#6EE7B7';
       ctx.font = '800 17px system-ui, "Noto Sans TC", sans-serif';
-      ctx.textAlign = 'right';
-      ctx.fillText(p.isSpy ? u('roleSpy') : u('roleCiv'), x + w - 14, y + 34);
+      ctx.textAlign = isRtl ? 'left' : 'right';
+      ctx.fillText(p.isSpy ? u('roleSpy') : u('roleCiv'), isRtl ? x + 14 : x + w - 14, y + 34);
     });
 
     ctx.textAlign = 'center';
@@ -974,6 +1049,21 @@ let currentScreen = 'setup';
     }
   }
 
+  function fallbackCopyText(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    ta.style.pointerEvents = 'none';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    ta.remove();
+    return ok;
+  }
+
   async function shareUrlOnly() {
     const shareData = {
       title: u('brandName'),
@@ -990,11 +1080,14 @@ let currentScreen = 'setup';
       }
     }
     try {
-      await navigator.clipboard.writeText(PUBLIC_URL);
-      showToast(u('toastCopied'));
-    } catch {
-      showToast(u('toastCopyFail'));
-    }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(PUBLIC_URL);
+        showToast(u('toastCopied'));
+        return;
+      }
+    } catch { /* Fall through to execCommand fallback */ }
+    if (fallbackCopyText(PUBLIC_URL)) showToast(u('toastCopied'));
+    else showToast(u('toastCopyFail'), 3600);
   }
 
   async function sharePoster() {
@@ -1186,17 +1279,46 @@ let currentScreen = 'setup';
     if (e.key === 'Enter') $('btnRenameSave').click();
   });
 
-  // Dismiss rename/restart modals on backdrop click or Escape
+  // Dismiss modals on Escape, open Help on '?' (when not typing in a field)
   $('renameModal').addEventListener('click', (e) => {
     if (e.target === $('renameModal')) closeRenameModal();
   });
   $('restartModal').addEventListener('click', (e) => {
     if (e.target === $('restartModal')) closeRestartModal();
   });
+  $('btnErrorClose').addEventListener('click', () => {
+    $('errorBoundary').hidden = true;
+    errorShown = false;
+  });
+  $('btnErrorReload').addEventListener('click', () => {
+    location.replace(location.href);
+  });
+  $('btnErrorReset').addEventListener('click', () => {
+    removeStore(STORAGE_LANG);
+    removeStore(STORAGE_SOUND);
+    removeStore(STORAGE_SETUP);
+    removeStore(STORAGE_CUSTOM);
+    location.replace(location.href);
+  });
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    if (!$('renameModal').hidden) closeRenameModal();
-    else if (!$('restartModal').hidden) closeRestartModal();
+    if (e.key === 'Escape') {
+      if (!$('renameModal').hidden) closeRenameModal();
+      else if (!$('restartModal').hidden) closeRestartModal();
+      else if (!$('revealModal').hidden) $('btnModalContinue').click();
+      else if (!$('errorBoundary').hidden) {
+        $('errorBoundary').hidden = true;
+        errorShown = false;
+      }
+      return;
+    }
+    const target = e.target;
+    const isTyping = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable);
+    if (!isTyping && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === '?') {
+      if (!helpDialog.open && $('renameModal').hidden && $('restartModal').hidden && $('revealModal').hidden) {
+        e.preventDefault();
+        $('help').click();
+      }
+    }
   });
 
   $('btnSound').addEventListener('click', () => {

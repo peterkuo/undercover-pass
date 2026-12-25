@@ -1,43 +1,44 @@
 # Undercover Pass 專案交接
 
 ## 目標與使用情境
-- 產品：**Undercover Pass（誰是臥底・一機傳玩版）**，`v002` 正式轉正版。
+- 產品：**Undercover Pass（誰是臥底・一機傳玩版）**，`v003` 正式版（R2 規範升級、UI 打磨與 CI）。
 - 情境：聚餐、酒館、露營現場只需一支手機即可 3 秒開局的防偷窺「誰是臥底」派對桌遊，零下載、零連線、零廣告、離線可玩。
-- 設計藍本：依據規格書 `14-undercover-pass.md` 與高保真原型 `14-undercover-pass.html` 升級至 `webapp-kit` 標準，並於 `v002` 完成轉正打磨。
+- 設計藍本：依 `webapp-kit` 最新規範（含 `d6540e5` 四層知識庫、穩健性底線、系列一致性與 GitHub Actions CI）於 `v002` 正式版基礎上升級打磨。
 
 ## 使用者已確認的偏好、專案例外及原因
-- **當次明確授權（2026-12-25）**：授權依專業判斷落實微調優化（擴充內建雙語詞庫、簡易自訂詞組匯入、補齊 16 語系遊戲介面、接入 R037 `from=webApps`、評估轉正升版），並完成測試、本機提交、GitHub Pages 部署、`webApps` 與 Local 清單同步與交接。
-- **轉正（GA `v002`）決定**：已完成 64 組三語詞庫（`zh-TW`/`zh-CN`/`en`）、18 語系完整遊戲介面與 RTL 排版、`？` 自訂詞組匯入、R037 `from=webApps` 清單入口整合與 R034 粗體修正，自 `v002` 起移除 `Beta` 標記（頁首顯示 `v002 by TaiOne`）；實機待測項另列下方供聚會實測核對。
+- **當次明確授權（2026-12-25）**：全權委任依最新 `webapp-kit` 規範（`d6540e5`）全面升級、打磨既有 UI／互動、封存舊版、`git commit` 與 `git push`（發布 GitHub Pages）、更新交接與知識庫並釋放鎖（不更動 `webApps` 公開清單，由協調者統一批次同步）。
+- **正式版維持（`v003`）**：自 `v002` 起已移除 `Beta` 標記，頁首維持純文字 `v003 by TaiOne`。
 - **局部防選字例外**：僅 `.secret-card` 停用選字／長按選單（防長按掀牌誤觸系統選字）；其餘文字自由選取複製。
-- **R053 分享按鈕**：歸類為互動／海報分享型，置於設定主頁與結算頁（不含玩家暱稱、自訂詞組或秘密詞彙）。
-- **裝置定位**：行動裝置優先（390px 單手拇指操作、主要按鈕 ≥ 54px），桌面版以 `max-width: 480px` 置中掌上牌盒呈現；6 大主題包採橫向緊湊排版，確保 `1280×800` 與 `390×844` 首屏無溢位且主按鈕可見。
+- **R053 分享按鈕**：歸類為成果／互動／海報分享型，置於設定主頁（`#btnShareApp`）與結算頁（`#btnSharePoster`）；只帶乾淨正式網址或離線 Canvas 海報，絕不含玩家暱稱、自訂詞組或秘密詞彙。
+- **裝置定位**：行動裝置優先（390px 單手拇指操作、主要按鈕 ≥ 44×44px），桌面版以 `max-width: 480px` 置中掌上牌盒呈現；`1280×800` 與 `390×844` 首屏無水平溢位且主按鍵與分享鍵首屏完整可見。
 - **無聲音訊防休眠**：絕不使用；WebAudio 僅在使用者互動時即時合成短音效。
 
 ## 檔案分工、資料保存、版本與快取機制
-- `index.html` / `style.css` / `app.js`：四個畫面（設定 / 傳機看詞 / 討論處決 / 結算海報）＋ 3 個彈窗（揭曉 / 改名 / 重開防誤觸確認）＋ `?` 說明對話框（含 `<details id="customWords">` 自訂詞組匯入）。
-- `locales.js`：18 語系共用殼層；`game-data.js`：64 組不重複詞庫（`zh-TW`、`zh-CN`、`en`，6 大主題包＋隨機混合）與完整 18 語系遊戲 UI（含 `{token}` 模板、7 段說明、題包名稱與自訂詞組提示）。
-- `version.js`：`const RELEASE = 'v002';`（頁首顯示 `v002 by TaiOne`）。
-- `sw.js` / `site.js` / `download.js`：瀏覽器與獨立安裝版雙快取隔離（`manual` / `browser`），快取納入 `./game-data.js`；支援 **R037 `from=webApps`** 強制走 `:browser` 快取、清理內部參數並保留 `lang`，使用中 `currentScreen !== 'setup'` 阻止自動重載。`download.js` 依 `document.documentElement.dataset.assets` 對齊對應快取版本。
-- `localStorage` 鍵名皆具 `undercover-pass:` 前綴（`lang`、`sound`、`setup`、`custom-pairs`）；當局秘密詞彙分配僅存記憶體，重新整理即清空。
-- `history/index.json` / `history/v001.html`：已自動封存 `v001 · Beta`（來源提交 `48e0a5b270e8512ba6138cc300f0a707df130d8f`，日期 `2026-12-25`）。
-- `tools/icons.mjs`：純 Node zlib 繪製專屬 180/192/512 PNG 圖示。
+- `index.html` / `style.css` / `app.js`：四畫面（設定／傳機看詞／討論處決／結算海報）＋ 3 彈窗（揭曉／改名／重開防誤觸）＋ `?` 說明對話框（含 `#customWords` 自訂詞組匯入）＋ 預設隱藏之全域錯誤逃生出口 `#errorBoundary`。
+- `locales.js`：18 語系共用殼層；`game-data.js`：64 組三語不重複詞庫（`zh-TW`/`zh-CN`/`en`）與完整 18 語系遊戲 UI。
+- `version.js`：`const RELEASE = 'v003';`（`index.html` 靜態預設版號亦同步為 `v003`）。
+- `sw.js` / `site.js` / `download.js`：瀏覽器與獨立安裝版雙快取隔離（`manual` / `browser`），支援 **R037 `from=webApps`** 清參與強制瀏覽器更新語意，進行中阻止自動重載。
+- `localStorage` 鍵名皆具 `undercover-pass:` 前綴（`lang`、`sound`、`setup`、`custom-pairs`），一律透過 `readStore/writeStore/removeStore` 的 `try/catch` 單鍵讀寫以相容歷史版本隔離；`setup` 已帶 `schemaVersion: 1`（向下相容舊格式並安全降級損毀 JSON）；當局詞彙分配僅存記憶體。
+- `history/index.json` / `history/v002.html` / `history/v001.html`：已封存 `v002`（來源 `576ccd25f80c1f63b150c1ca612380445e617847`）與 `v001 · Beta`（來源 `48e0a5b270e8512ba6138cc300f0a707df130d8f`）。
+- `.github/workflows/verify.yml` / `tools/smoke.mjs`：GitHub Actions CI 自動執行 `node --test tools/verify.mjs`、Playwright Chromium 無頭煙霧測試，以及公開 `main` 推送後遠端 `pages-smoke`（設 `continue-on-error: true`）。
 
 ## 單檔離線版產生與驗收、授權和素材來源
-- `node tools/prepare-preview.mjs` 產生 `offline.html`（265,752 bytes，含完整 MIT `LICENSE`、內嵌 CSS/`version.js`/`locales.js`/`game-data.js`/`app.js`、包含 `#customWords` 離線自訂詞組功能、保留 R042 `moreApps` 唯一外連、無 `site.js`/`sw.js`/`goatcounter`）。
-- `tools/history.mjs` 與 `tools/verify.mjs` 精準放行 `moreApps` 連結，且 `localStorage` 採直接 `getItem`/`setItem`/`removeItem` 呼叫以相容歷史版本隔離。
-- 全數程式、圖示、18 語系遊戲文案與 64 組詞庫為專案自製，MIT 授權署名 `TaiOne`。
+- `node tools/prepare-preview.mjs` 編版並建置 `offline.html`（含完整 MIT `LICENSE`、內嵌樣式與程式、含 `#customWords` 與 `#errorBoundary`、保留 R042 `moreApps` 唯一外連、無 `site.js`/`sw.js`/`goatcounter`/`location.reload`）。
+- `tools/verify.mjs` 精準放行 `moreApps` 連結並新增 R2 基準靜態守門；`tools/history.mjs` 正則隔離驗證通過。
+- 全數程式、圖示、18 語系文案與 64 組詞庫為專案自製，MIT 授權署名 `TaiOne`。
 
-## 本次更新的通用偏好與範本同步狀態
-- 2026-12-25：核對 `webapp-kit` 規範摘要 `b580bef6604c`（`check.mjs` 無需 `--sync-rules`），維持 `.webapp-kit` 與 `docs/WEBAPP-RULES.md`。
-- 本體已完成 **R037 `from=webApps`** 接入（`sw.js`、`site.js`、`download.js`）與 **R034** 說明粗體修正（`renderGuide()` 由誤植奇數索引改為 `idx === 0 || idx % 2 === 0`）；`webApps/directory-view.js` 白名單待下節鎖釋放後補入。
+## 本次更新的通用偏好與範本同步狀態（`v003`）
+- 2026-12-25：對齊 `webapp-kit` `d6540e5`（新規核對：`aa964bef6207`）：
+  1. `docs/KNOWLEDGE.md` 升級為四層黃金結構（願景／憲法／真人原話 → 給人看的技術真相 → 核心決策與踩坑 → 收件區），精簡 ≤ 150 行。
+  2. 補齊 Open Graph meta（`og:type`、`og:title`、`og:description`、`og:url`、`og:image`）。
+  3. 對齊共用 CSS Design Tokens（`--bg`、`--surface`、`--ink`、`--accent`、`--line`、`--radius`、`--tap-min: 44px`）、全部主要互動按鈕 ≥ 44×44px、`:focus-visible`、`@media (prefers-reduced-motion: reduce)`。
+  4. 修正 2 項 WCAG AA 對比度問題：`--text-3` 由 `#8D86A6` 提亮至 `#A39CBE`（在卡片 hover 背景達 `5.44:1`）；`.btn-red` 漸層改為 `#E11D48`→`#BE123C`→`#9F1239`（≥ `4.70:1`），`.reveal-role-pill.spy` / 選中投票標籤改為 `#BE123C`（`6.29:1`）。
+  5. 統一微互動契約：Toast 改為 1.8s 自動淡出不擠動版面（手動複製失敗提示延長至 3.6s）、`clipboard.writeText` 失敗增加 `execCommand('copy')` 降級；新增 `?` 開說明快捷鍵、完善 `Esc` 關彈窗／推進揭曉／隱藏錯誤列、改名彈窗關閉後焦點精準歸還至玩家膠囊、阿拉伯語 RTL 戰報海報水平對齊修正。
+  6. 防禦性前端：`setup` 新增 `schemaVersion: 1`、加入全域 `error` / `unhandledrejection` 逃生出口 `#errorBoundary`（18 語系文案＋「重新載入／重設設定」自救按鈕，採 `location.replace(location.href)` 相容離線版靜態規則）。
+  7. 新增 `.github/workflows/verify.yml` 與 `tools/smoke.mjs`。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- **Local 測試清單（`webapp-kit/webApps.html`）**：已於 `2026-12-25T01:45:59.221Z` 刷新完成，顯示 `undercover-pass`（`誰是臥底`）為 **`v002`**（`http://192.168.1.25:4417/undercover-pass/`）；線上狀態欄位因本機 DNS 逾時顯示 `未能核對`。
-- **GitHub 公開清單（`webApps`）**：**待同步**（本次排隊 `undercover-pass,webApps` 鎖逾時，因其他專案正在寫入 `webApps`）。目前 `webApps` 仍停留在 `v001 · Beta`（`app46`）。待鎖空閒後補做以下 3 項：
-  1. 將 `app46` 版號更新為 `v002`（公開修改日期取 `6b4bb386622719bafb98c1674eaf0abefc810693` 提交時間），同步更新簡介（64 組詞庫、自訂詞組匯入、18 語系遊戲介面）。
-  2. **移除 `data-beta`**（`v002` 已正式轉正）。
-  3. 在 `webApps/directory-view.js` R037 白名單（第 64 行）加入 `'/undercover-pass/'`。
-- **R044 Sitemap 同步**：仍為 `state: "pending", reason: "preflight-failed"`（本機對 `*.github.io` 連線逾時），待網路恢復後於 `webApps` 重跑 `node tools/publish.mjs` 補完。
+- **GitHub 公開清單（`webApps`）**：本輪依協調者指示未修改，待協調者統一批次同步至 `v003`（並一併補齊先前待辦：移除 `data-beta`、更新簡介、在 `webApps/directory-view.js` R037 白名單加入 `'/undercover-pass/'`）。
 
 ## 本機預覽、測試、建置及發布指令
 ```sh
@@ -48,26 +49,24 @@ node tools/preview.mjs
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
 - 儲存庫：`https://github.com/peterkuo/undercover-pass`（公開，`main` 分支，GitHub Pages 根目錄 `/`）。
-- 英文 About 已更新為：`One-phone pass-and-play Undercover party game. Hold to peek, release to hide, 64 word pairs, custom word import, 18 UI languages, timer & 9:16 MVP poster. Free, ad-free, offline-ready.`
 - 正式網址：`https://peterkuo.github.io/undercover-pass/`。
-- `v002` 交付提交：`56eb1fa`（功能與文案）／`6b4bb386622719bafb98c1674eaf0abefc810693`（`release: v002` 封存 `history/v001.html`）；GitHub Pages build `built`、deployment `state: "success"`。
-- 本機對 `https://peterkuo.github.io/undercover-pass/` 直接 HTTP 探測仍逾時（環境限制，非 Pages 失敗）。
+- `v003` 本機提交與推送狀態：提交後回填至回報檔（依 Git `HEAD` 與 `origin/main` 核對）。
 
 ## 如何查核線上版本與本機待發布內容
-- 核對 `git rev-parse HEAD` 與 `git ls-remote origin refs/heads/main`，並查 `gh api repos/peterkuo/undercover-pass/pages/builds/latest` 與 `/deployments`。
-- 裝置連網開啟 `https://peterkuo.github.io/undercover-pass/version.js` 應顯示 `const RELEASE = 'v002';`，頁首顯示 `v002 by TaiOne`。
+- 核對 `git rev-parse HEAD` 與 `git ls-remote origin refs/heads/main`，並查 `gh api repos/peterkuo/undercover-pass/pages/builds/latest`。
+- 裝置連網開啟 `https://peterkuo.github.io/undercover-pass/version.js` 應顯示 `const RELEASE = 'v003';`，頁首顯示 `v003 by TaiOne`。
 
 ## 統計、搜尋驗證及索引狀態
-- GoatCounter：`https://taione.goatcounter.com/count`，固定路徑 `/undercover-pass/`（只統計正式站頂層連線瀏覽，排除 `from=webApps` 與其他參數、離線使用與自訂詞組）。
+- GoatCounter：`https://taione.goatcounter.com/count`，固定路徑 `/undercover-pass/`（排除參數、離線使用與私人資料）。
 - Google Search Console 驗證標籤尚未設定。
 
 ## 已測項目與結果、實機待測項目
-- 2026-12-25 `v002` 自動化驗收（全部通過）：
-  - `node --test tools/verify.mjs`：20/20 PASS（18 語系殼層＋18 語系遊戲 UI 完整性、64 組 `zh-TW`/`zh-CN`/`en` 詞庫零重複、R042 正式版純文字 `v002 by TaiOne` 與 `moreApps`、R037 `from=webApps` 強制瀏覽器語意與 `:manual` 隔離、離線單檔一致性與 MIT 授權、SW 雙快取隔離、GoatCounter 隱私隔離、歷史版本封存安全檢查、無重複 ID 與無寫死根路徑）。
-  - 模板佔位符一致性檢查（18 語系 `{token}` 與 `random` `{n}`）：0 errors。
-  - Microsoft Edge 無頭瀏覽器煙霧測試（暫存腳本測完已刪除）：37/37 PASS — `1280×800` 無溢位（`1280/1280`）且「發牌開局」首屏可見；`390×844` 在 `zh-TW`/`zh-CN`/`en`/`ja`/`ar`(RTL)/`id` 全無溢位；語言下拉含自動＋18 語系共 19 項；R034 說明重點粗體修正（3 處）；R037 `?lang=ja&from=webApps&__launch=browser` 清參保留 `?lang=ja`；`？` 自訂詞組匯入去重（6 行過濾成 3 組有效詞組、2×4 平衡排版、重整保留、清空回退 7 卡）；5 人／2 臥底防呆、長按掀牌放開蓋牌、討論倒數、重抽先手、處決至結算 `720×1280` Canvas 海報非空白、阿拉伯語 RTL 結算頁無溢位、`offline.html` 獨立 `file://` 開啟可用且含 `#customWords`；0 `console.error`、0 `pageerror`、0 HTTP 4xx/5xx。
-- 實機待測：iPhone/iPad Safari 長按防選字與頂部安全區清晰度、Android Chrome 主畫面安裝與 Web Share API 圖片分享、真機靜音鍵與鎖屏音效、以及從主畫面 `webApps` 開啟的實機 R037 流程（待 `webApps` 白名單同步後）。
+- 2026-12-25 `v003` 自動化驗收（全部通過）：
+  - `node --test tools/verify.mjs`：**21/21 PASS**（含新增 R2 基準守門、18 語系完整度、64 組詞庫、R037、R042、雙快取、GoatCounter 隱私、`history/v002.html` + `v001.html` 隔離與 `offline.html` 一致性）。
+  - `node --check tools/smoke.mjs`：語法檢查 PASS。
+  - Microsoft Edge 無頭瀏覽器 CDP 煙霧測試（暫存腳本測完已刪除）：**38/38 PASS** — `1280×800` 零溢位且「發牌開局」／「分享給朋友」首屏完整可見、OG meta 齊全、`--tap-min: 44px`、`?` 開說明與 `Esc` 關說明、R053 分享降級複製 Toast 顯示且 1.8s 後自動淡出零抖動、改名彈窗焦點精準歸還至玩家膠囊、`localStorage` `schemaVersion: 1` 重整還原與毀損 JSON 安全降級、4 人長按掀牌放開蓋牌 → 討論 → 處決 → 結算 `720×1280` Canvas 非空白、全域錯誤邊界 `unhandledrejection` 顯示與關閉、`390×844` 在 `zh-TW`/`zh-CN`/`en`/`ja`/`ar`(RTL)/`id` 全無溢位且全部主互動觸控目標 ≥ 44px、`ar` RTL 結算頁無溢位、`offline.html`（`v003`）與 `history/v002.html`（`v002`）`file://` 獨立開啟可用；0 `console.error`、0 `pageerror`、0 HTTP ≥ 400。
+- 實機待測：iPhone/iPad Safari 長按防選字與頂部安全區、Android Chrome 主畫面安裝與 Web Share API 圖片分享、真機靜音鍵與鎖屏音效、以及 `webApps` 白名單同步後之實機 R037 流程。
 
 ## 已知限制與下一步
-- 下一步：待 `webApps` 鎖空閒時補齊上述 3 項同步（`app46` 升 `v002`、移除 `data-beta`、加入 R037 白名單 `'/undercover-pass/'`），並於可連 `*.github.io` 之環境重跑 R044 sitemap 補漏。
-- 實機聚會遊玩時可順手核對上述 iOS/Android 項目，並視需要評估是否為 `ja`/`ko` 另補原生內建詞包（目前可先透過 `？` 自訂詞組匯入）。
+- 下一步：由協調者統一批次同步 `webApps` 公開清單至 `v003`（含移除 `data-beta` 與加入 R037 白名單）；GitHub Actions CI 首次推送後留意遠端執行結果。
+- 視聚會需求評估是否為 `ja`/`ko` 另補原生內建詞包（目前可用「？」自訂詞組匯入任意語言）。

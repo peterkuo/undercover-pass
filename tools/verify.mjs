@@ -435,3 +435,40 @@ test('game-data.js has 64 unique word pairs (zh-TW/zh-CN/en) and complete 18-loc
   const code = read('game-data.js') + '\n' + read('app.js');
   assert.doesNotMatch(code, /\bfetch\s*\(|XMLHttpRequest|WebSocket|https?:\/\/(?!peterkuo\.github\.io\/undercover-pass\/)/);
 });
+
+test('R2 spec baseline: OG meta, CSS tokens, tap target, reduced motion, error boundary, schemaVersion, shortcuts & CI', () => {
+  const html = read('index.html');
+  const css = read('style.css');
+  const app = read('app.js');
+  const ver = read('version.js').trim().match(/^const RELEASE = '(v\d+)';$/)[1];
+
+  // Header version stays synced with version.js
+  assert.ok(html.includes(`<span id="version">${ver}</span> by TaiOne`), 'index.html version span must match version.js');
+
+  // Open Graph metadata
+  for (const prop of ['og:type', 'og:title', 'og:description']) {
+    assert.match(html, new RegExp(`<meta property="${prop}" content="[^"]+">`), `Missing ${prop}`);
+  }
+
+  // Shared CSS Design Tokens & reduced motion
+  for (const token of ['--bg:', '--surface:', '--ink:', '--accent:', '--line:', '--radius:', '--tap-min: 44px']) {
+    assert.ok(css.includes(token), `Missing CSS token ${token}`);
+  }
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(css, /:focus-visible\s*\{/);
+
+  // Defensive frontend: schemaVersion, global error boundary, 1.8s toast, ? shortcut, no external runtime CDNs
+  assert.match(app, /SETUP_SCHEMA_VERSION\s*=\s*1/);
+  assert.match(app, /schemaVersion:\s*SETUP_SCHEMA_VERSION/);
+  assert.match(app, /TOAST_MS\s*=\s*1800/);
+  assert.match(app, /addEventListener\('error'/);
+  assert.match(app, /addEventListener\('unhandledrejection'/);
+  assert.match(html, /id="errorBoundary"[^>]*hidden/);
+  assert.match(app, /e\.key === '\?'/);
+  assert.match(app, /e\.key === 'Escape'/);
+  assert.doesNotMatch(stripMoreApps(html), /(?:href|src)="https?:\/\//i, 'No external runtime CDN links in index.html');
+
+  // CI workflow & smoke script exist
+  assert.ok(existsSync('.github/workflows/verify.yml'), 'Missing .github/workflows/verify.yml');
+  assert.ok(existsSync('tools/smoke.mjs'), 'Missing tools/smoke.mjs');
+});
