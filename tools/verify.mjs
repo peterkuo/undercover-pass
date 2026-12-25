@@ -46,11 +46,11 @@ test('one portable file with same version, R042 credit link and full license', (
   assert.match(read('index.html'), /href="\.\/offline\.html" download="undercover-pass\.html"/);
 });
 
-test('R042 plain-text Beta header credit and no duplicate IDs or hardcoded root paths', () => {
+test('R042 plain-text GA header credit and no duplicate IDs or hardcoded root paths', () => {
   const html = read('index.html');
   const header = html.match(/<header\b[\s\S]*?<\/header>/)[0];
-  assert.match(header, /<small class="release" dir="ltr"><span id="version">v\d{3,}<\/span> · Beta by TaiOne<\/small>/);
-  assert.doesNotMatch(header, /<a\b/);
+  assert.match(header, /<small class="release" dir="ltr"><span id="version">v\d{3,}<\/span> by TaiOne<\/small>/);
+  assert.doesNotMatch(header, /<a\b|Beta/);
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
   assert.equal(ids.length, new Set(ids).size, 'Duplicate id found');
   assert.doesNotMatch(html, /(?:href|src)="\/(?!\/)/, 'No hardcoded root-relative paths');
@@ -351,13 +351,87 @@ test('preview server allows every local asset referenced by index.html and sw.js
   }
 });
 
-test('app.js contains 24 unique bilingual word pairs and no external calls or silent audio', () => {
-  const code = read('app.js');
-  const zhPairs = [...code.matchAll(/'zh-TW': \['([^']+)', '([^']+)'\]/g)];
-  const enPairs = [...code.matchAll(/en: \['([^']+)', '([^']+)'\]/g)];
-  assert.equal(zhPairs.length, 24);
-  assert.equal(enPairs.length, 24);
-  assert.equal(new Set(zhPairs.map(m => m[1])).size, 24);
-  assert.equal(new Set(enPairs.map(m => m[1])).size, 24);
+test('R037 from=webApps overrides standalone mode, cleans query params, and isolates caches', async () => {
+  // 1) site.js honors from=webApps even when standalone === true and strips internal params while keeping lang.
+  const hint = { dataset: { text: 'browserUpdates' } };
+  const elements = { update: { hidden: false }, updateStatus: { dataset: {} }, language: { addEventListener() {} } };
+  let replaced = null;
+  const active = { postMessage() {} };
+  runInNewContext(read('site.js'), {
+    document: {
+      documentElement: { lang: 'ja', dataset: {} }, visibilityState: 'visible',
+      getElementById: id => elements[id],
+      querySelector: q => q === '[data-text="browserUpdates"]' ? hint : null
+    },
+    navigator: { standalone: true, serviceWorker: { controller: active, register: async () => ({}), ready: Promise.resolve({ active }) } },
+    messages, RELEASE: 'v002', currentScreen: 'setup',
+    matchMedia: () => ({ matches: true }),
+    history: { state: null, replaceState(_, __, u) { replaced = u; } },
+    URLSearchParams, MessageChannel, setTimeout, clearTimeout,
+    location: { protocol: 'https:', pathname: '/undercover-pass/', search: '?lang=ja&from=webApps&__launch=browser', hash: '', reload() {} }
+  });
+  assert.equal(elements.update.hidden, true);
+  assert.equal(hint.dataset.text, 'browserUpdates');
+  assert.equal(replaced, '/undercover-pass/?lang=ja');
+
+  // 2) sw.js routes from=webApps to :browser cache and never modifies :manual cache.
+  const scope = 'https://example.org/app/';
+  const events = {}, state = { manual: 1, browser: 1 };
+  let online = 2;
+  const version = n => new Response("const RELEASE = 'v00" + n + "';");
+  const mode = key => key.split(':').at(-1);
+  const caches = {
+    open: async key => ({
+      match: async () => version(state[mode(key)]),
+      addAll: async () => { state[mode(key)] = online; }
+    }),
+    match: async (file, { cacheName }) => new Response('<head></head>' + state[mode(cacheName)])
+  };
+  runInNewContext(read('sw.js'), {
+    self: { registration: { scope }, addEventListener(k, fn) { events[k] = fn; } },
+    caches, Request: class {}, Response, URL, setTimeout, clearTimeout,
+    fetch: async () => version(online)
+  });
+  let result;
+  events.fetch({
+    request: { url: scope + '?lang=zh-TW&from=webApps&__launch=installed', mode: 'navigate', method: 'GET' },
+    respondWith(p) { result = p; }
+  });
+  const html = await (await result).text();
+  assert.match(html, /dataset\.launch="browser"/);
+  assert.match(html, /delete\("from"\)/);
+  assert.match(html, /2$/);
+  assert.deepEqual(state, { manual: 1, browser: 2 });
+});
+
+test('game-data.js has 64 unique word pairs (zh-TW/zh-CN/en) and complete 18-locale GAME_UI', () => {
+  const { WORD_PACKS, GAME_UI } = createRequire(import.meta.url)('../game-data.js');
+  const themed = ['nightmarket', 'party', 'comedy', 'workplace', 'movie', 'campus'];
+  const all = themed.flatMap(k => WORD_PACKS[k].pairs);
+  assert.equal(all.length, 64);
+  for (const loc of ['zh-TW', 'zh-CN', 'en']) {
+    const firsts = all.map(p => p[loc][0]);
+    assert.equal(new Set(firsts).size, 64, 'Duplicate word in ' + loc);
+    for (const p of all) {
+      assert.equal(p[loc].length, 2);
+      assert.ok(p[loc][0].trim() && p[loc][1].trim() && p[loc][0] !== p[loc][1]);
+    }
+  }
+  assert.deepEqual(Object.keys(GAME_UI).sort(), Object.keys(messages).sort());
+  const requiredKeys = Object.keys(GAME_UI.en);
+  for (const [lang, table] of Object.entries(GAME_UI)) {
+    for (const key of requiredKeys) {
+      if (key === 'guide') {
+        assert.equal(table.guide.length, 7, lang + ' guide length');
+      } else if (key === 'packs') {
+        for (const pk of [...themed, 'random']) {
+          assert.equal(table.packs[pk]?.length, 2, lang + ' pack ' + pk);
+        }
+      } else {
+        assert.ok(typeof table[key] === 'string' && table[key].trim(), lang + ' ' + key);
+      }
+    }
+  }
+  const code = read('game-data.js') + '\n' + read('app.js');
   assert.doesNotMatch(code, /\bfetch\s*\(|XMLHttpRequest|WebSocket|https?:\/\/(?!peterkuo\.github\.io\/undercover-pass\/)/);
 });

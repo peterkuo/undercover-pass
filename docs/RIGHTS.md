@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | `webapp-kit` 範本與 18 語系通用文案 | TaiOne · MIT License | 保留授權聲明 | `LICENSE`、`locales.js`（2026-12-25） |
 | 遊戲邏輯、深夜酒館 UI、Canvas 海報、WebAudio 合成音效 | TaiOne · MIT License | 保留授權聲明 | `app.js`、`style.css`（2026-12-25） |
-| 24 組雙語「誰是臥底」詞庫 | 原創編寫 · MIT License | 保留授權聲明 | `app.js`（2026-12-25） |
+| 64 組「誰是臥底」詞庫（`zh-TW`/`zh-CN`/`en`）與 18 語系遊戲 UI | 原創編寫 · MIT License | 保留授權聲明 | `game-data.js`（2026-12-25） |
 | App 圖示 `icons/app-{180,192,512}.png` | 原創幾何繪製（`tools/icons.mjs`）· MIT License | 保留授權聲明 | `tools/icons.mjs`（2026-12-25） |
 
 ## 歷史版本

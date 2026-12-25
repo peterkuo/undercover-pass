@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#13111C">
   <meta name="apple-mobile-web-app-title" content="Undercover Pass">
   <meta name="application-name" content="Undercover Pass">
-  <meta name="description" content="Pass-and-play Undercover party game for one phone. 3-second setup, hold to peek, release to hide, 24 bilingual word pairs, timer, and 9:16 MVP poster. Free, ad-free, offline-ready.">
+  <meta name="description" content="Pass-and-play Undercover party game for one phone. 3-second setup, hold to peek, release to hide, 64 word pairs, custom word import, 18 UI languages, timer, and 9:16 MVP poster. Free, ad-free, offline-ready.">
   <title>Undercover Pass</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./game-data.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -27,7 +28,7 @@
     <header class="topbar">
       <div class="brand-group">
         <strong class="brand-name" id="brandName">Undercover Pass</strong>
-        <small class="release" dir="ltr"><span id="version">v001</span> · Beta by TaiOne</small>
+        <small class="release" dir="ltr"><span id="version">v002</span> by TaiOne</small>
       </div>
       <div class="topbar-actions">
         <button class="icon-btn" id="btnRestartTop" type="button" aria-label="Restart game" title="Restart" hidden>↺</button>
@@ -80,7 +81,7 @@
         <div class="panel">
           <div class="panel-label">
             <span data-ui="choosePack">Pick a Word Pack</span>
-            <span class="hint" id="packCountHint">24 bilingual pairs</span>
+            <span class="hint" id="packCountHint">64 curated pairs</span>
           </div>
           <div class="pack-grid" id="packGrid"></div>
         </div>
@@ -274,6 +275,16 @@
       <p id="guidePrivacy"></p>
       <p id="guideShortcuts"></p>
     </div>
+
+    <details id="customWords">
+      <summary><span id="customSummary" data-ui="customSummary">Custom Word Pairs (Optional)</span> <small id="customStatus" class="custom-status"></small></summary>
+      <p id="customHint" class="custom-hint" data-ui="customHint"></p>
+      <textarea id="customInput" class="custom-textarea" rows="5" spellcheck="false" autocomplete="off"></textarea>
+      <div class="custom-actions">
+        <button id="btnCustomSave" class="custom-btn custom-btn-gold" type="button" data-ui="customApply">Save Custom Pack</button>
+        <button id="btnCustomClear" class="custom-btn" type="button" data-ui="customClear">Clear</button>
+      </div>
+    </details>
 
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>

@@ -7,7 +7,11 @@ let currentScreen = 'setup';
   const STORAGE_LANG = 'undercover-pass:lang';
   const STORAGE_SOUND = 'undercover-pass:sound';
   const STORAGE_SETUP = 'undercover-pass:setup';
+  const STORAGE_CUSTOM = 'undercover-pass:custom-pairs';
   const PUBLIC_URL = 'https://peterkuo.github.io/undercover-pass/';
+  const THEMED_PACK_KEYS = ['nightmarket', 'party', 'comedy', 'workplace', 'movie', 'campus'];
+  const MAX_CUSTOM_PAIRS = 30;
+  const MAX_CUSTOM_LEN = 24;
 
   // Safe storage wrapper using direct getItem/setItem/removeItem for archive isolation.
   function readStore(key) {
@@ -20,274 +24,29 @@ let currentScreen = 'setup';
     try { localStorage.removeItem(key); } catch { /* Storage unavailable */ }
   }
 
-  // ==================== WORD DATABASE (24 Bilingual Pairs) ====================
-  const WORD_PACKS = {
-    nightmarket: {
-      emoji: '🍜',
-      name: { 'zh-TW': '台灣夜市美食', en: 'Night Market' },
-      desc: { 'zh-TW': '珍奶、臭豆腐、鹹酥雞', en: 'Boba, Stinky Tofu...' },
-      pairs: [
-        { 'zh-TW': ['珍珠奶茶', '芋圓鮮奶'], en: ['Boba Milk Tea', 'Taro Ball Milk'] },
-        { 'zh-TW': ['臭豆腐', '榴槤'], en: ['Stinky Tofu', 'Durian'] },
-        { 'zh-TW': ['鹹酥雞', '炸雞排'], en: ['Popcorn Chicken', 'Fried Chicken Cutlet'] },
-        { 'zh-TW': ['蚵仔煎', '蛋餅'], en: ['Oyster Omelet', 'Egg Crepe'] },
-        { 'zh-TW': ['滷肉飯', '火雞肉飯'], en: ['Braised Pork Rice', 'Turkey Rice'] },
-        { 'zh-TW': ['芒果冰', '花生豆花'], en: ['Mango Shaved Ice', 'Tofu Pudding'] },
-        { 'zh-TW': ['大腸包小腸', '熱狗堡'], en: ['Sausage Rice Bun', 'Hot Dog'] },
-        { 'zh-TW': ['地瓜球', '章魚燒'], en: ['Sweet Potato Balls', 'Takoyaki'] }
-      ]
-    },
-    party: {
-      emoji: '🍻',
-      name: { 'zh-TW': '喝酒聚會梗', en: 'Party & Drinks' },
-      desc: { 'zh-TW': '宿醉、斷片、乾杯宵夜', en: 'Hangover, Blackout...' },
-      pairs: [
-        { 'zh-TW': ['宿醉', '失戀'], en: ['Hangover', 'Heartbreak'] },
-        { 'zh-TW': ['生啤酒', '氣泡水'], en: ['Draft Beer', 'Sparkling Water'] },
-        { 'zh-TW': ['喝到斷片', '失眠到天亮'], en: ['Blackout Drunk', 'All-Night Insomnia'] },
-        { 'zh-TW': ['調酒師', '咖啡師'], en: ['Bartender', 'Barista'] },
-        { 'zh-TW': ['微醺', '裝醉'], en: ['Tipsy', 'Fake Drunk'] },
-        { 'zh-TW': ['半夜宵夜', '飯店早餐'], en: ['Midnight Snack', 'Hotel Breakfast'] },
-        { 'zh-TW': ['KTV 麥霸', '浴室歌神'], en: ['Karaoke Hog', 'Shower Singer'] },
-        { 'zh-TW': ['真心話', '大冒險'], en: ['Truth', 'Dare'] }
-      ]
-    },
-    comedy: {
-      emoji: '🎬',
-      name: { 'zh-TW': '經典爆笑組', en: 'Classic Comedy' },
-      desc: { 'zh-TW': '前任、蚊子、老闆鬧鐘', en: 'Ex, Mosquito, Boss...' },
-      pairs: [
-        { 'zh-TW': ['前任', '蚊子'], en: ['Your Ex', 'Mosquito'] },
-        { 'zh-TW': ['老闆', '早上鬧鐘'], en: ['Your Boss', 'Morning Alarm'] },
-        { 'zh-TW': ['月光族', '吸血鬼'], en: ['Broke Spender', 'Vampire'] },
-        { 'zh-TW': ['社恐', '隱形人'], en: ['Social Anxiety', 'Invisible Man'] },
-        { 'zh-TW': ['健身房', '刑場'], en: ['The Gym', 'Torture Chamber'] },
-        { 'zh-TW': ['貓奴', '鏟屎官'], en: ['Cat Lover', 'Litter Scooper'] },
-        { 'zh-TW': ['看牙醫', '逛鬼屋'], en: ['Dentist Visit', 'Haunted House'] },
-        { 'zh-TW': ['已讀不回', '人間蒸發'], en: ['Left on Read', 'Ghosted Forever'] }
-      ]
-    },
-    random: {
-      emoji: '🎲',
-      name: { 'zh-TW': '隨機混合', en: 'Random Mix' },
-      desc: { 'zh-TW': '全題庫 24 組不重複輪播', en: 'All 24 pairs shuffled' },
-      pairs: []
-    }
-  };
-
   const AVATARS = ['🦊', '🐻', '🦉', '🐱', '🐺', '🐼', '🦁', '🐸', '🦝', '🐙'];
 
-  // ==================== BILINGUAL UI TEXT (Beta: zh-TW & en) ====================
-  const UI = {
-    'zh-TW': {
-      brandName: '誰是臥底',
-      pageTitle: '誰是臥底 — Undercover Pass',
-      badge: '一機傳玩・防偷窺派對',
-      subtitle: '3 秒開局，長按看詞放開即蓋',
-      cfgPlayers: '人數與陣營配置',
-      totalPlayers: '玩家人數 (4–10)',
-      spyCount: '臥底人數 (1–2)',
-      choosePack: '選擇爆笑題包',
-      startBtn: '發牌開局',
-      shareApp: '分享給朋友',
-      passTo: '請將手機交給',
-      holdTitle: '長按牌面查看秘密詞彙',
-      holdSub: '確認旁邊沒有人偷看！手指一放開立刻自動蓋牌',
-      yourWordTag: '你的秘密詞彙',
-      releaseHint: '放開手指立刻隱藏',
-      mustPeekHint: '請先長按上方卡片記住你的詞彙',
-      peekedReady: '已查看！可以傳給下一位了',
-      nextPlayer: '記住了，傳給下一位 →',
-      allReady: '全員看完，開始討論！',
-      reroll: '重抽',
-      voteInstruction: '點選最可疑的玩家進行投票處決',
-      notSelected: '尚未選擇',
-      selectFirst: '請先選擇處決對象',
-      executeTarget: (name) => `投票處決「${name}」`,
-      roundTitle: (n) => `第 ${n} 輪發言討論`,
-      roundStats: (alive, spies) => `存活 ${alive} 人｜潛伏臥底 ${spies} 人`,
-      firstSpeaker: (av, name) => `本輪先手：${av} ${name}`,
-      roleSummary: (civ, spy) => `${civ} 平民 vs ${spy} 臥底`,
-      packCount: (n) => `${n} 組精選雙語詞庫`,
-      playerDefault: (i) => `玩家 ${i}`,
-      suspectTag: '鎖定嫌疑人',
-      aliveTag: '存活中',
-      outCivTag: '冤死平民',
-      outSpyTag: '臥底出局',
-      revCivPill: '冤死平民！',
-      revSpyPill: '抓到臥底！',
-      revHeadline: (name) => `「${name}」被處決出局`,
-      revCivSub: (remSpy) => `大家投錯人了！他只是無辜平民，場上還有 ${remSpy} 位臥底偷笑中…`,
-      revSpySub: (remSpy) => remSpy > 0
-        ? `漂亮！成功揪出一名臥底，場上仍有 ${remSpy} 位臥底潛伏！`
-        : '神準直覺！最後一位臥底已被當場逮捕！',
-      continueNext: '進入下一輪討論 →',
-      seeResult: '揭曉最終戰報 🏆',
-      civWinTitle: '平民陣營大獲全勝！',
-      civWinSub: '臥底全數落網，今晚誰也騙不了你們！',
-      spyWinTitle: '臥底陣營逆轉勝利！',
-      spyWinSub: '影帝級演技完美潛伏，平民全體被耍得團團轉！',
-      civWordLbl: '🛡️ 平民詞',
-      spyWordLbl: '🕵️ 臥底詞',
-      fullRoster: '全員身分揭曉',
-      posterTitle: '今晚影帝結算戰報卡',
-      savePoster: '儲存戰報海報（IG 限動 PNG）',
-      sharePoster: '分享戰報海報／邀請朋友',
-      playAgain: '馬上再來一局（換新題）',
-      backSetup: '調整人數與題包',
-      renameTitle: '修改玩家暱稱',
-      restartTitle: '確定結束目前這局？',
-      restartSub: '目前的發言進度與已發詞彙會清除，並回到開局設定畫面。',
-      restartConfirm: '回到設定',
-      cancel: '取消',
-      save: '儲存',
-      roleSpy: '🕵️ 臥底',
-      roleCiv: '🛡️ 平民',
-      survived: '存活',
-      outRound: (r) => `第 ${r} 輪出局`,
-      awardBestActor: '🏆 今晚最佳影帝',
-      awardWorstSpy: '🤡 今晚最雷臥底',
-      awardScapegoat: '💀 最慘背鍋俠',
-      awardDetective: '🔍 金牌神探',
-      toastAuto5: '2 位臥底至少需 5 人，已自動調為 5 人',
-      toastAuto1: '4 人局最多 1 位臥底，已自動調回 1 人',
-      toastSaved: '戰報海報已下載！快去發限動',
-      toastShared: '已分享！',
-      toastCopied: '已複製遊戲連結，快傳給朋友吧！',
-      toastCopyFail: '無法自動複製，請手動複製網址：' + PUBLIC_URL,
-      toastTimeUp: '討論時間到！立刻開始投票',
-      toastNewRound: '已換新題，重新發牌！',
-      posterBadge: 'UNDERCOVER PASS · 派對戰報',
-      posterFooter: '誰是臥底 一機傳玩 · peterkuo.github.io/undercover-pass/',
-      shareText: '一機就能開局的「誰是臥底」！長按看詞防偷窺、內建倒數與 IG 戰報海報：',
-      ariaSoundOn: '音效開啟（點擊靜音）',
-      ariaSoundOff: '音效關閉（點擊開啟）',
-      ariaRestart: '回到設定重新開局',
-      ariaTimerStart: '開始倒數',
-      ariaTimerPause: '暫停倒數',
-      ariaTimerReset: '重置計時器',
-      ariaMoreApps: '查看 TaiOne 的其他應用程式（另開分頁）',
-      ariaHoldCard: '長按牌面查看秘密詞彙，放開立即隱藏',
-      ariaEditPlayer: (name) => `修改 ${name} 的暱稱`,
-      ariaDecPlayers: '減少玩家人數',
-      ariaIncPlayers: '增加玩家人數',
-      ariaDecSpies: '減少臥底人數',
-      ariaIncSpies: '增加臥底人數',
-      guide: [
-        ['開局設定。', '選擇 4–10 人與 1–2 位臥底（4 人局自動鎖定 1 位臥底以防死局），點選頭像膠囊可修改玩家暱稱，再挑選喜歡的主題包後按「發牌開局」。'],
-        ['長按防偷窺傳機。', '依畫面提示把手機交給下一位玩家，', '長按牌面', '查看秘密詞彙，', '放開手指瞬間自動蓋牌', '；切回主畫面或來電中斷也會立即隱藏。看過詞後才會解鎖「傳給下一位」按鈕。'],
-        ['討論與投票處決。', '系統會隨機指定本輪先手（可重抽）並內建 02:00 討論倒數。公開發言後，點選嫌疑人卡片鎖定目標，再按底部紅色按鈕處決並揭曉身分。'],
-        ['結算與 9:16 戰報海報。', '分出勝負後可查看雙詞對照與全員身分，自動頒發「最佳影帝／最雷臥底／最慘背鍋俠／金牌神探」，並以原生 Canvas 離線繪製 ', '720×1280 PNG 戰報海報', '供下載或直接分享至限時動態。'],
-        ['音效、計時與裝置提醒。', '音效採 WebAudio 即時合成（不使用無聲音訊防休眠）。手機', '鎖屏、切換 App 或開啟靜音鍵', '時可能聽不到提示音；討論倒數以實際時間差計算，切回前景會顯示正確剩餘秒數。'],
-        ['隱私與本機儲存。', '本遊戲全程離線運作，零帳號、零伺服器。本機僅保存語言偏好、音效開關與開局設定（人數、臥底數、題包、暱稱）；', '秘密詞彙只在記憶體中', '，重新整理即清空。分享按鈕只帶出乾淨網址或當次產生的海報圖片。'],
-        ['安裝與捷徑。', '直接開啟即可 3 秒開局，無須額外設定 Siri 捷徑；若常在聚會現場遊玩，推薦依下方步驟', '加入主畫面', '離線使用。Beta 試作版目前優先完整提供繁體中文（台灣）與英文介面。']
-      ]
-    },
-    en: {
-      brandName: 'Undercover Pass',
-      pageTitle: 'Undercover Pass',
-      badge: 'Pass-and-Play Party Game',
-      subtitle: '3-sec setup · Hold to peek, release to hide',
-      cfgPlayers: 'Players & Roles',
-      totalPlayers: 'Players (4–10)',
-      spyCount: 'Undercovers (1–2)',
-      choosePack: 'Pick a Word Pack',
-      startBtn: 'Deal Cards',
-      shareApp: 'Share with Friends',
-      passTo: 'Pass the phone to',
-      holdTitle: 'Hold Card to Peek Secret Word',
-      holdSub: 'Make sure nobody is peeking! Release to hide immediately.',
-      yourWordTag: 'YOUR SECRET WORD',
-      releaseHint: 'Release finger to hide',
-      mustPeekHint: 'Hold the card above to memorize your word first',
-      peekedReady: 'Got it! Ready to pass',
-      nextPlayer: 'Got it, Pass to Next →',
-      allReady: 'Everyone Ready — Start Discussion!',
-      reroll: 'Reroll',
-      voteInstruction: 'Tap the most suspicious player to eliminate',
-      notSelected: 'None selected',
-      selectFirst: 'Select a suspect first',
-      executeTarget: (name) => `Eliminate “${name}”`,
-      roundTitle: (n) => `Round ${n} Discussion`,
-      roundStats: (alive, spies) => `${alive} Alive · ${spies} Undercover left`,
-      firstSpeaker: (av, name) => `First Speaker: ${av} ${name}`,
-      roleSummary: (civ, spy) => `${civ} Civilians vs ${spy} Spy`,
-      packCount: (n) => `${n} curated bilingual pairs`,
-      playerDefault: (i) => `Player ${i}`,
-      suspectTag: 'TARGET LOCKED',
-      aliveTag: 'Alive',
-      outCivTag: 'Innocent',
-      outSpyTag: 'Caught Spy',
-      revCivPill: 'INNOCENT CIVILIAN!',
-      revSpyPill: 'UNDERCOVER CAUGHT!',
-      revHeadline: (name) => `“${name}” Eliminated!`,
-      revCivSub: (remSpy) => `Wrong guess! They were innocent. ${remSpy} undercover(s) still hiding...`,
-      revSpySub: (remSpy) => remSpy > 0
-        ? `Bullseye! One spy down, ${remSpy} still lurking!`
-        : 'Nailed it! The last undercover has been busted!',
-      continueNext: 'Next Discussion Round →',
-      seeResult: 'Reveal Final Poster 🏆',
-      civWinTitle: 'Civilians Win!',
-      civWinSub: 'Every undercover was exposed. Justice served!',
-      spyWinTitle: 'Undercover Wins!',
-      spyWinSub: 'Oscar-worthy acting! The civilians got totally played.',
-      civWordLbl: '🛡️ Civilian Word',
-      spyWordLbl: '🕵️ Undercover Word',
-      fullRoster: 'Full Identity Reveal',
-      posterTitle: 'Tonight’s MVP Award Poster',
-      savePoster: 'Save Poster (IG Story PNG)',
-      sharePoster: 'Share Poster / Invite Friends',
-      playAgain: 'Play Again (New Word)',
-      backSetup: 'Change Players / Pack',
-      renameTitle: 'Edit Player Name',
-      restartTitle: 'End current round?',
-      restartSub: 'Current progress and dealt words will be cleared and you’ll return to setup.',
-      restartConfirm: 'Back to Setup',
-      cancel: 'Cancel',
-      save: 'Save',
-      roleSpy: '🕵️ Spy',
-      roleCiv: '🛡️ Civilian',
-      survived: 'Survived',
-      outRound: (r) => `Out R${r}`,
-      awardBestActor: '🏆 Best Actor MVP',
-      awardWorstSpy: '🤡 Clumsiest Spy',
-      awardScapegoat: '💀 First Scapegoat',
-      awardDetective: '🔍 Master Detective',
-      toastAuto5: '2 Spies need at least 5 players — set to 5',
-      toastAuto1: '4-player games allow 1 Spy — set back to 1',
-      toastSaved: 'Poster downloaded! Ready for IG Story',
-      toastShared: 'Shared!',
-      toastCopied: 'Link copied! Send it to your friends.',
-      toastCopyFail: 'Copy manually: ' + PUBLIC_URL,
-      toastTimeUp: 'Time is up! Cast your votes now',
-      toastNewRound: 'Fresh word dealt!',
-      posterBadge: 'UNDERCOVER PASS · PARTY REPORT',
-      posterFooter: 'Undercover Pass · peterkuo.github.io/undercover-pass/',
-      shareText: 'One-phone pass-and-play Undercover party game — hold to peek, timer & IG Story poster:',
-      ariaSoundOn: 'Sound on (tap to mute)',
-      ariaSoundOff: 'Sound off (tap to unmute)',
-      ariaRestart: 'Return to setup',
-      ariaTimerStart: 'Start timer',
-      ariaTimerPause: 'Pause timer',
-      ariaTimerReset: 'Reset timer',
-      ariaMoreApps: 'More apps by TaiOne (opens in a new tab)',
-      ariaHoldCard: 'Hold card to reveal secret word, release to hide',
-      ariaEditPlayer: (name) => `Edit name for ${name}`,
-      ariaDecPlayers: 'Decrease players',
-      ariaIncPlayers: 'Increase players',
-      ariaDecSpies: 'Decrease undercovers',
-      ariaIncSpies: 'Increase undercovers',
-      guide: [
-        ['Quick setup. ', 'Choose 4–10 players and 1–2 undercovers (4-player games lock to 1 spy to prevent instant ties). Tap any player chip to rename, pick a word pack, and press Deal Cards.'],
-        ['Hold-to-peek handoff. ', 'Pass the phone to the named player. ', 'Hold the card', ' to view the secret word and ', 'release to hide it instantly', '. Switching apps or losing focus also hides the card immediately. The Next button unlocks only after peeking.'],
-        ['Discussion & voting. ', 'Each round picks a random first speaker (with reroll) and offers a 02:00 discussion timer. Tap a suspect card to lock your choice, then press the red button to eliminate and reveal.'],
-        ['9:16 MVP poster. ', 'After the match ends, compare both secret words, see everyone’s role, and download or share a ', '720×1280 PNG Story poster', ' generated offline with HTML5 Canvas.'],
-        ['Audio & timer limits. ', 'Sound effects are synthesized on demand with WebAudio (no silent keep-alive audio). ', 'Screen lock, switching apps, or mute mode', ' can silence alerts. The countdown uses real clock timestamps so remaining time stays accurate when returning.'],
-        ['Privacy & local storage. ', 'Everything runs offline with no accounts or servers. Only language, sound toggle, and setup options (counts, pack, nicknames) are saved locally. ', 'Secret words stay in memory only', ' and reset on reload. Shared links never contain private game data.'],
-        ['Install & shortcuts. ', 'Ready in 3 seconds in any browser — no Siri shortcuts required. For frequent game nights, ', 'add it to your Home Screen', ' below for offline play. This Beta release ships with full English and Traditional Chinese (Taiwan) UI.']
-      ]
+  // Parse user-entered custom word pairs ("Word A / Word B" per line).
+  function parseCustomPairs(raw) {
+    if (typeof raw !== 'string') return [];
+    const seen = new Set();
+    const out = [];
+    for (const line of raw.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      const parts = trimmed.split(/\s*(?:\/|｜|\||,|，|\t)\s*/);
+      if (parts.length < 2) continue;
+      const a = parts[0].trim().slice(0, MAX_CUSTOM_LEN);
+      const b = parts.slice(1).join(' ').trim().slice(0, MAX_CUSTOM_LEN);
+      if (!a || !b || a.toLowerCase() === b.toLowerCase()) continue;
+      const key = a.toLowerCase() + '\0' + b.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push([a, b]);
+      if (out.length >= MAX_CUSTOM_PAIRS) break;
     }
-  };
+    return out;
+  }
 
   // ==================== WEBAUDIO SYNTHESIZER (on-demand only) ====================
   let audioCtx = null;
@@ -342,13 +101,14 @@ let currentScreen = 'setup';
 
   // ==================== STATE ====================
   const state = {
-    lang: 'en',       // 18-locale shell language for document/help/update strings
-    uiLang: 'en',     // Beta game UI language: 'zh-TW' or 'en'
+    lang: 'en',       // 18-locale shell language
+    uiLang: 'en',     // 18-locale game UI language
     soundEnabled: true,
     playerCount: 4,
     spyCount: 1,
     selectedPack: 'nightmarket',
     customNames: {},
+    customPairs: [],
     usedPairKeys: [],
     players: [],
     currentPair: null,
@@ -374,9 +134,17 @@ let currentScreen = 'setup';
     result: $('screen-result')
   };
 
-  function u(key, ...args) {
-    const val = UI[state.uiLang][key];
-    return typeof val === 'function' ? val(...args) : val;
+  function u(key, vars) {
+    const table = GAME_UI[state.uiLang] || GAME_UI.en;
+    const raw = Object.hasOwn(table, key) ? table[key] : GAME_UI.en[key];
+    if (typeof raw !== 'string' || !vars) return raw;
+    return raw.replace(/\{(\w+)\}/g, (_, k) => (Object.hasOwn(vars, k) ? String(vars[k]) : ''));
+  }
+
+  function wordLocale() {
+    if (state.lang === 'zh-TW') return 'zh-TW';
+    if (state.lang === 'zh-CN') return 'zh-CN';
+    return 'en';
   }
 
   let toastTimer = null;
@@ -391,6 +159,10 @@ let currentScreen = 'setup';
   function loadPreferences() {
     const savedSound = readStore(STORAGE_SOUND);
     if (savedSound === '0') state.soundEnabled = false;
+    const savedCustom = readStore(STORAGE_CUSTOM);
+    if (savedCustom) {
+      state.customPairs = parseCustomPairs(savedCustom);
+    }
     const raw = readStore(STORAGE_SETUP);
     if (raw) {
       try {
@@ -402,7 +174,10 @@ let currentScreen = 'setup';
           state.spyCount = parsed.spyCount;
         }
         if (state.playerCount < 5) state.spyCount = 1;
-        if (parsed.selectedPack && Object.hasOwn(WORD_PACKS, parsed.selectedPack)) {
+        const validPack = parsed.selectedPack === 'custom'
+          ? state.customPairs.length > 0
+          : (parsed.selectedPack && Object.hasOwn(WORD_PACKS, parsed.selectedPack));
+        if (validPack) {
           state.selectedPack = parsed.selectedPack;
         }
         if (parsed.customNames && typeof parsed.customNames === 'object' && !Array.isArray(parsed.customNames)) {
@@ -441,18 +216,14 @@ let currentScreen = 'setup';
     const select = $('language');
     select.replaceChildren();
     const t = messages[state.lang] || messages.en;
-    const opts = [
-      ['', t.auto],
-      ['zh-TW', messages['zh-TW'].name],
-      ['en', messages.en.name]
-    ];
+    const opts = [['', t.auto], ...Object.entries(messages).map(([code, m]) => [code, m.name])];
     for (const [val, label] of opts) {
       const opt = document.createElement('option');
       opt.value = val;
       opt.textContent = label;
       select.appendChild(opt);
     }
-    select.value = (manualVal === 'zh-TW' || manualVal === 'en') ? manualVal : '';
+    select.value = Object.hasOwn(messages, manualVal) ? manualVal : '';
     select.setAttribute('aria-label', t.language);
   }
 
@@ -462,9 +233,10 @@ let currentScreen = 'setup';
     ids.forEach((id, i) => {
       const p = $(id);
       p.replaceChildren();
-      const parts = rows[i];
+      const parts = rows[i] || [];
       parts.forEach((part, idx) => {
-        if (idx % 2 === 1 || (i === 0 && idx === 0) || (i === 1 && idx === 0) || (i === 2 && idx === 0) || (i === 3 && idx === 0) || (i === 4 && idx === 0) || (i === 5 && idx === 0) || (i === 6 && idx === 0)) {
+        if (!part) return;
+        if (idx === 0 || idx % 2 === 0) {
           const strong = document.createElement('strong');
           strong.textContent = part;
           p.appendChild(strong);
@@ -475,9 +247,19 @@ let currentScreen = 'setup';
     });
   }
 
+  function renderCustomWordsUI(syncTextarea = false) {
+    $('customStatus').textContent = state.customPairs.length
+      ? u('customStatus', { n: state.customPairs.length })
+      : '';
+    $('customInput').placeholder = u('customPlaceholder');
+    if (syncTextarea) {
+      $('customInput').value = state.customPairs.map(([a, b]) => `${a} / ${b}`).join('\n');
+    }
+  }
+
   function applyLanguage(lang, manualOverride) {
     state.lang = Object.hasOwn(messages, lang) ? lang : 'en';
-    state.uiLang = state.lang === 'zh-TW' ? 'zh-TW' : 'en';
+    state.uiLang = Object.hasOwn(GAME_UI, state.lang) ? state.lang : 'en';
     const t = messages[state.lang];
     document.documentElement.lang = state.lang;
     document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
@@ -489,9 +271,8 @@ let currentScreen = 'setup';
     });
     document.querySelectorAll('[data-ui]').forEach((el) => {
       const key = el.dataset.ui;
-      if (UI[state.uiLang][key] && typeof UI[state.uiLang][key] === 'string') {
-        el.textContent = u(key);
-      }
+      const val = u(key);
+      if (typeof val === 'string') el.textContent = val;
     });
 
     $('brandName').textContent = u('brandName');
@@ -513,6 +294,7 @@ let currentScreen = 'setup';
     }
 
     renderGuide();
+    renderCustomWordsUI(false);
     renderSetup();
     if (currentScreen === 'pass') renderPassScreen();
     if (currentScreen === 'discuss') renderDiscussScreen();
@@ -536,33 +318,42 @@ let currentScreen = 'setup';
   }
 
   function getPlayerName(idx) {
-    return state.customNames[idx] || u('playerDefault', idx + 1);
+    return state.customNames[idx] || u('playerDefault', { i: idx + 1 });
   }
 
   function getAllPairs() {
-    return [
-      ...WORD_PACKS.nightmarket.pairs,
-      ...WORD_PACKS.party.pairs,
-      ...WORD_PACKS.comedy.pairs
-    ];
+    return THEMED_PACK_KEYS.flatMap((key) => WORD_PACKS[key].pairs);
   }
 
   function pickWordPair() {
+    if (state.selectedPack === 'custom' && state.customPairs.length > 0) {
+      let available = state.customPairs.filter(([a, b]) => !state.usedPairKeys.includes('c:' + a + '\0' + b));
+      if (available.length === 0) {
+        state.usedPairKeys = state.usedPairKeys.filter((k) => !k.startsWith('c:'));
+        available = state.customPairs;
+      }
+      const [a, b] = available[Math.floor(Math.random() * available.length)];
+      state.usedPairKeys.push('c:' + a + '\0' + b);
+      const pair = Math.random() < 0.5 ? [b, a] : [a, b];
+      return { 'zh-TW': pair, 'zh-CN': pair, en: pair };
+    }
+
     const pool = state.selectedPack === 'random'
       ? getAllPairs()
       : WORD_PACKS[state.selectedPack].pairs;
 
-    let available = pool.filter((p) => !state.usedPairKeys.includes(p['zh-TW'][0]));
+    let available = pool.filter((p) => !state.usedPairKeys.includes(p.en[0]));
     if (available.length === 0) {
-      state.usedPairKeys = [];
+      state.usedPairKeys = state.usedPairKeys.filter((k) => k.startsWith('c:'));
       available = pool;
     }
     const picked = available[Math.floor(Math.random() * available.length)];
-    state.usedPairKeys.push(picked['zh-TW'][0]);
+    state.usedPairKeys.push(picked.en[0]);
 
     const flip = Math.random() < 0.5;
     return {
       'zh-TW': flip ? [picked['zh-TW'][1], picked['zh-TW'][0]] : [picked['zh-TW'][0], picked['zh-TW'][1]],
+      'zh-CN': flip ? [picked['zh-CN'][1], picked['zh-CN'][0]] : [picked['zh-CN'][0], picked['zh-CN'][1]],
       en: flip ? [picked.en[1], picked.en[0]] : [picked.en[0], picked.en[1]]
     };
   }
@@ -576,9 +367,10 @@ let currentScreen = 'setup';
     $('btnSMinus').disabled = state.spyCount <= 1;
     $('btnSPlus').disabled = state.spyCount >= 2;
 
+    const totalBuiltIn = getAllPairs().length;
     const civCount = state.playerCount - state.spyCount;
-    $('roleSummaryHint').textContent = u('roleSummary', civCount, state.spyCount);
-    $('packCountHint').textContent = u('packCount', getAllPairs().length);
+    $('roleSummaryHint').textContent = u('roleSummary', { civ: civCount, spy: state.spyCount });
+    $('packCountHint').textContent = u('packCount', { n: totalBuiltIn });
 
     const chipsWrap = $('playerChips');
     chipsWrap.replaceChildren();
@@ -587,7 +379,7 @@ let currentScreen = 'setup';
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'p-chip';
-      btn.setAttribute('aria-label', u('ariaEditPlayer', name));
+      btn.setAttribute('aria-label', u('ariaEditPlayer', { name }));
       const avSpan = document.createElement('span');
       avSpan.setAttribute('aria-hidden', 'true');
       avSpan.textContent = AVATARS[i];
@@ -602,33 +394,60 @@ let currentScreen = 'setup';
       chipsWrap.appendChild(btn);
     }
 
+    const packMeta = (GAME_UI[state.uiLang] || GAME_UI.en).packs || GAME_UI.en.packs;
+    const hasCustom = state.customPairs.length > 0;
     const packGrid = $('packGrid');
     packGrid.replaceChildren();
-    Object.keys(WORD_PACKS).forEach((key) => {
-      const pack = WORD_PACKS[key];
+
+    const makePackBtn = (key, emojiChar, label, descText, fullWidth = false) => {
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = 'pack-card' + (state.selectedPack === key ? ' selected' : '');
+      card.className = 'pack-card' + (state.selectedPack === key ? ' selected' : '') + (fullWidth ? ' full' : '');
       card.setAttribute('aria-pressed', String(state.selectedPack === key));
       const emoji = document.createElement('span');
       emoji.className = 'pack-emoji';
       emoji.setAttribute('aria-hidden', 'true');
-      emoji.textContent = pack.emoji;
+      emoji.textContent = emojiChar;
+      const info = document.createElement('span');
+      info.className = 'pack-info';
       const name = document.createElement('span');
       name.className = 'pack-name';
-      name.textContent = pack.name[state.uiLang];
+      name.textContent = label;
       const desc = document.createElement('span');
       desc.className = 'pack-desc';
-      desc.textContent = pack.desc[state.uiLang];
-      card.append(emoji, name, desc);
+      desc.textContent = descText;
+      info.append(name, desc);
+      card.append(emoji, info);
       card.addEventListener('click', () => {
         SFX.tap();
         state.selectedPack = key;
         saveSetup();
         renderSetup();
       });
-      packGrid.appendChild(card);
+      return card;
+    };
+
+    THEMED_PACK_KEYS.forEach((key) => {
+      const [label, descText] = packMeta[key] || GAME_UI.en.packs[key];
+      packGrid.appendChild(makePackBtn(key, WORD_PACKS[key].emoji, label, descText, false));
     });
+    if (hasCustom) {
+      packGrid.appendChild(makePackBtn(
+        'custom',
+        '✨',
+        u('customPackName'),
+        u('customPackDesc', { n: state.customPairs.length }),
+        false
+      ));
+    }
+    const [randLabel, randDescTpl] = packMeta.random || GAME_UI.en.packs.random;
+    packGrid.appendChild(makePackBtn(
+      'random',
+      WORD_PACKS.random.emoji,
+      randLabel,
+      randDescTpl.replace('{n}', String(totalBuiltIn)),
+      !hasCustom
+    ));
   }
 
   // ==================== MODALS ====================
@@ -715,7 +534,7 @@ let currentScreen = 'setup';
     $('passAvatar').textContent = p.avatar;
     $('passPlayerName').textContent = p.name;
 
-    const pair = state.currentPair[state.uiLang];
+    const pair = state.currentPair[wordLocale()];
     $('secretWordDisplay').textContent = p.isSpy ? pair[1] : pair[0];
     $('secretCard').classList.remove('peeking');
 
@@ -809,12 +628,12 @@ let currentScreen = 'setup';
     const alivePlayers = state.players.filter((p) => p.alive);
     const aliveSpies = alivePlayers.filter((p) => p.isSpy).length;
 
-    $('roundTitle').textContent = u('roundTitle', state.round);
-    $('roundStats').textContent = u('roundStats', alivePlayers.length, aliveSpies);
+    $('roundTitle').textContent = u('roundTitle', { n: state.round });
+    $('roundStats').textContent = u('roundStats', { alive: alivePlayers.length, spies: aliveSpies });
 
     const speaker = state.players.find((p) => p.id === state.firstSpeakerId && p.alive) || alivePlayers[0];
     if (speaker) {
-      $('firstSpeakerText').textContent = u('firstSpeaker', speaker.avatar, speaker.name);
+      $('firstSpeakerText').textContent = u('firstSpeaker', { av: speaker.avatar, name: speaker.name });
     }
 
     const grid = $('voteGrid');
@@ -863,7 +682,7 @@ let currentScreen = 'setup';
     const selectedPlayer = state.players.find((p) => p.id === state.selectedVoteId && p.alive);
     $('selectedHint').textContent = selectedPlayer ? `${selectedPlayer.avatar} ${selectedPlayer.name}` : u('notSelected');
     $('btnExecute').disabled = !selectedPlayer;
-    $('btnExecuteText').textContent = selectedPlayer ? u('executeTarget', selectedPlayer.name) : u('selectFirst');
+    $('btnExecuteText').textContent = selectedPlayer ? u('executeTarget', { name: selectedPlayer.name }) : u('selectFirst');
   }
 
   // Real-time timestamp-based countdown timer
@@ -938,7 +757,7 @@ let currentScreen = 'setup';
     $('winnerTitle').textContent = isSpyWin ? u('spyWinTitle') : u('civWinTitle');
     $('winnerSub').textContent = isSpyWin ? u('spyWinSub') : u('civWinSub');
 
-    const pair = state.currentPair[state.uiLang];
+    const pair = state.currentPair[wordLocale()];
     $('resCivWord').textContent = pair[0];
     $('resSpyWord').textContent = pair[1];
 
@@ -971,7 +790,7 @@ let currentScreen = 'setup';
       right.className = 'roster-right';
       const st = document.createElement('span');
       st.className = 'roster-status';
-      st.textContent = p.alive ? u('survived') : u('outRound', p.outRound);
+      st.textContent = p.alive ? u('survived') : u('outRound', { r: p.outRound });
       const tag = document.createElement('span');
       tag.className = 'role-tag ' + (p.isSpy ? 'spy' : 'civ');
       tag.textContent = p.isSpy ? u('roleSpy') : u('roleCiv');
@@ -1024,7 +843,8 @@ let currentScreen = 'setup';
     const W = canvas.width;
     const H = canvas.height;
     const isSpyWin = state.winner === 'spy';
-    const pair = state.currentPair[state.uiLang];
+    const pair = state.currentPair[wordLocale()];
+    if ('direction' in ctx) ctx.direction = state.lang === 'ar' ? 'rtl' : 'ltr';
 
     const bgGrad = ctx.createLinearGradient(0, 0, W, H);
     bgGrad.addColorStop(0, '#13111C');
@@ -1303,8 +1123,10 @@ let currentScreen = 'setup';
     const pill = $('revRolePill');
     pill.className = 'reveal-role-pill ' + (target.isSpy ? 'spy' : 'civ');
     pill.textContent = target.isSpy ? u('revSpyPill') : u('revCivPill');
-    $('revHeadline').textContent = u('revHeadline', target.name);
-    $('revSub').textContent = target.isSpy ? u('revSpySub', aliveSpies) : u('revCivSub', aliveSpies);
+    $('revHeadline').textContent = u('revHeadline', { name: target.name });
+    $('revSub').textContent = target.isSpy
+      ? (aliveSpies > 0 ? u('revSpySubMore', { rem: aliveSpies }) : u('revSpySubLast'))
+      : u('revCivSub', { rem: aliveSpies });
     $('btnModalContinue').textContent = state.winner ? u('seeResult') : u('continueNext');
 
     if (target.isSpy) SFX.catchSpy();
@@ -1396,9 +1218,39 @@ let currentScreen = 'setup';
     }
   });
 
+  $('btnCustomSave').addEventListener('click', () => {
+    SFX.tap();
+    const pairs = parseCustomPairs($('customInput').value);
+    if (pairs.length === 0) {
+      showToast(u('customInvalid'));
+      return;
+    }
+    state.customPairs = pairs;
+    state.selectedPack = 'custom';
+    state.usedPairKeys = state.usedPairKeys.filter((k) => !k.startsWith('c:'));
+    writeStore(STORAGE_CUSTOM, pairs.map(([a, b]) => `${a} / ${b}`).join('\n'));
+    saveSetup();
+    renderCustomWordsUI(true);
+    renderSetup();
+    showToast(u('customSaved', { n: pairs.length }));
+  });
+
+  $('btnCustomClear').addEventListener('click', () => {
+    SFX.tap();
+    state.customPairs = [];
+    if (state.selectedPack === 'custom') state.selectedPack = 'nightmarket';
+    state.usedPairKeys = state.usedPairKeys.filter((k) => !k.startsWith('c:'));
+    removeStore(STORAGE_CUSTOM);
+    saveSetup();
+    renderCustomWordsUI(true);
+    renderSetup();
+    showToast(u('customCleared'));
+  });
+
   const helpDialog = $('helpDialog');
   $('help').addEventListener('click', () => {
     SFX.tap();
+    renderCustomWordsUI(true);
     if (helpDialog.showModal) helpDialog.showModal();
     else helpDialog.setAttribute('open', '');
   });

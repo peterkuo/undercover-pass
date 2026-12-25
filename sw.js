@@ -3,7 +3,7 @@ const prefix = 'webapp:' + self.registration.scope + ':';
 const installed = prefix + 'manual';
 const files = [
   './', './index.html', './style.css', './app.js', './manifest.webmanifest',
-  './version.js', './locales.js', './site.js', './download.js', './versions.js', './offline.html', './LICENSE',
+  './version.js', './locales.js', './game-data.js', './site.js', './download.js', './versions.js', './offline.html', './LICENSE',
   './icons/app-180.png', './icons/app-192.png', './icons/app-512.png'
 ];
 
@@ -64,12 +64,13 @@ const htmlHeaders = {'Content-Type':'text/html; charset=utf-8','Cache-Control':'
 function launch() {
   return new Response('<!doctype html><meta charset="utf-8"><script>' +
     'const url=new URL(location.href);' +
+    'const fromDir=url.searchParams.get("from")==="webApps";' +
     'const app=navigator.standalone||matchMedia("(display-mode: standalone), (display-mode: minimal-ui)").matches;' +
-    'url.searchParams.set("__launch",app?"installed":"browser");location.replace(url.href);' +
+    'url.searchParams.set("__launch",fromDir?"browser":(app?"installed":"browser"));location.replace(url.href);' +
     '</script>',{headers:htmlHeaders});
 }
 
-async function openPage(name) {
+async function openPage(name, fromDirectory) {
   let timer;
   try {
     await Promise.race([refresh(name,name===browser), new Promise(resolve => {
@@ -89,7 +90,10 @@ async function openPage(name) {
   // Mark subresources explicitly. A worker can be restarted mid-load and two
   // different releases may be open in neighboring windows.
   const tag = key===browser ? 'browser' : 'installed';
-  const clean = '<script>{const launchURL=new URL(location.href);launchURL.searchParams.delete("__launch");' +
+  const dirFlag = fromDirectory ? 'document.documentElement.dataset.launch="browser";' : '';
+  const clean = '<script>{' + dirFlag + 'document.documentElement.dataset.assets="' + tag + '";' +
+    'const launchURL=new URL(location.href);launchURL.searchParams.delete("__launch");' +
+    'if(launchURL.searchParams.get("from")==="webApps")launchURL.searchParams.delete("from");' +
     'history.replaceState(history.state,"",launchURL.href);}</script>';
   const html = (await page.text()).replace('<head>','<head>'+clean)
     .replace(/(src|href)="(\.\/[^"?]+)"/g,'$1="$2?__assets='+tag+'"');
@@ -103,8 +107,10 @@ self.addEventListener('fetch', event => {
   const file = './'+url.pathname.slice(new URL(self.registration.scope).pathname.length);
   if (request.mode==='navigate' && (file==='./' || file==='./index.html')) {
     const mode = url.searchParams.get('__launch');
-    event.respondWith(mode==='installed' ? openPage(installed) :
-      mode==='browser' ? openPage(browser) : launch());
+    const fromDirectory = url.searchParams.get('from') === 'webApps';
+    event.respondWith(fromDirectory ? openPage(browser, true) :
+      mode==='installed' ? openPage(installed, false) :
+      mode==='browser' ? openPage(browser, true) : launch());
     return;
   }
   if (!files.includes(file)) return;

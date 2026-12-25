@@ -1,7 +1,7 @@
 'use strict';
 
-// Beta launch: full bilingual UI in English & Traditional Chinese (Taiwan).
 // All 18 locales keep complete shared shell/help/update/history/attribution strings.
+// Game UI strings and 64-pair word packs live in game-data.js.
 const messages = {
   "en": {
     "name": "English",

@@ -5,8 +5,21 @@ function canApplyUpdate() {
   return currentScreen === 'setup';
 }
 
-const installedMode = navigator.standalone === true ||
-  matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches;
+// R037: launches from the webApps directory always use browser update semantics.
+const launchParams = new URLSearchParams(location.search);
+const paramFromWebApps = launchParams.get('from') === 'webApps';
+const browserLaunch = paramFromWebApps || launchParams.get('__launch') === 'browser' ||
+  document.documentElement?.dataset?.launch === 'browser';
+if (paramFromWebApps || launchParams.has('__launch')) {
+  if (paramFromWebApps) launchParams.delete('from');
+  launchParams.delete('__launch');
+  if (typeof history !== 'undefined' && history.replaceState) {
+    const qs = launchParams.toString();
+    history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + (location.hash || ''));
+  }
+}
+const installedMode = !browserLaunch && (navigator.standalone === true ||
+  matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches);
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const button = document.getElementById('update');
   const status = document.getElementById('updateStatus');

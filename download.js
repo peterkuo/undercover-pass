@@ -6,7 +6,8 @@ const offlineLink = document.getElementById('offline');
 if (offlineLink?.href && 'caches' in window && navigator.serviceWorker && URL.createObjectURL) {
   navigator.serviceWorker.ready.then(async ({scope}) => {
     // Reuse the installed file without another request, including on first launch.
-    const name = installedMode ? 'manual' : 'browser';
+    const assetTag = document.documentElement?.dataset?.assets;
+    const name = assetTag === 'installed' ? 'manual' : assetTag === 'browser' ? 'browser' : (installedMode ? 'manual' : 'browser');
     const response = await caches.match(offlineLink.href, {
       cacheName:'webapp:' + scope + ':' + name, ignoreSearch:true
     });
