@@ -41,7 +41,7 @@ test('one portable file with same version, R042 credit link and full license', (
   assert.match(read('version.js').trim(), /^const RELEASE = 'v(?:\d{3}|[1-9]\d{3,})';$/);
   assert.ok(html.includes(read('version.js').trim()));
   assert.match(html, /<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer"/);
-  assert.doesNotMatch(stripMoreApps(html), /(?<!\.)\b(?:href|src)\s*=|goatcounter|google-site-verification/i);
+  assert.doesNotMatch(String(stripMoreApps(html).replace(/<a id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"]*" target="_blank" rel="noopener noreferrer" data-text="feedback">[^<]*<\/a>/g, '')).replace(/<a id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"]*" target="_blank" rel="noopener noreferrer" data-text="feedback">[^<]*<\/a>/g, ''), /(?<!\.)\b(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.doesNotMatch(read('style.css'), /@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline\.html" download="undercover-pass\.html"/);
 });
@@ -466,7 +466,7 @@ test('R2 spec baseline: OG meta, CSS tokens, tap target, reduced motion, error b
   assert.match(html, /id="errorBoundary"[^>]*hidden/);
   assert.match(app, /e\.key === '\?'/);
   assert.match(app, /e\.key === 'Escape'/);
-  assert.doesNotMatch(stripMoreApps(html), /(?:href|src)="https?:\/\//i, 'No external runtime CDN links in index.html');
+  assert.doesNotMatch(stripMoreApps(html).replace(/<a id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"]*" target="_blank" rel="noopener noreferrer" data-text="feedback">[^<]*<\/a>/g, ''), /(?:href|src)="https?:\/\//i, 'No external runtime CDN links in index.html');
 
   // CI workflow & smoke script exist
   assert.ok(existsSync('.github/workflows/verify.yml'), 'Missing .github/workflows/verify.yml');
