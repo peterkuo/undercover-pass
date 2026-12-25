@@ -1,0 +1,3731 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#13111C">
+  <meta name="apple-mobile-web-app-title" content="Undercover Pass">
+  <meta name="application-name" content="Undercover Pass">
+  <meta name="description" content="Pass-and-play Undercover party game for one phone. 3-second setup, hold to peek, release to hide, 24 bilingual word pairs, timer, and 9:16 MVP poster. Free, ad-free, offline-ready.">
+  <title>Undercover Pass</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg-deep: #13111C;
+  --bg-surface: #1C1829;
+  --bg-card: #241F35;
+  --bg-card-hover: #2D2742;
+  --gold: #F59E0B;
+  --gold-light: #FBBF24;
+  --gold-dim: rgba(245, 158, 11, 0.16);
+  --red: #F43F5E;
+  --red-light: #FB7185;
+  --red-dim: rgba(244, 63, 94, 0.16);
+  --green: #10B981;
+  --green-light: #6EE7B7;
+  --green-dim: rgba(16, 185, 129, 0.16);
+  --text-1: #F8FAFC;
+  --text-2: #B8B2CC;
+  --text-3: #8D86A6;
+  --line: rgba(255, 255, 255, 0.1);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-gold: rgba(245, 158, 11, 0.34);
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+  --shadow-card: 0 18px 40px -12px rgba(0, 0, 0, 0.65);
+  --top-gap: 40px;
+  --font-sans: system-ui, -apple-system, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+
+@supports (height: 1svh) {
+  :root {
+    --top-gap: clamp(40px, 6svh, 72px);
+  }
+}
+
+@media (max-height: 500px) {
+  :root {
+    --top-gap: 28px;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  min-height: 100dvh;
+  background-color: var(--bg-deep);
+  color: var(--text-1);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(245, 158, 11, 0.12) 0%, transparent 42%),
+    radial-gradient(circle at 85% 85%, rgba(244, 63, 94, 0.12) 0%, transparent 45%),
+    radial-gradient(circle at 50% 45%, rgba(67, 56, 202, 0.1) 0%, transparent 60%);
+  background-attachment: fixed;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(12px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.brand-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.brand-name {
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: -0.015em;
+  color: var(--gold-light);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.release {
+  font-size: 12px;
+  color: var(--text-3);
+  line-height: 1.25;
+  white-space: nowrap;
+  user-select: text;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+
+.icon-btn {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 8px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  transition: background 0.16s ease, border-color 0.16s ease;
+  touch-action: manipulation;
+}
+
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.icon-btn.muted {
+  opacity: 0.55;
+}
+
+.help-btn {
+  font-weight: 800;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #241F35;
+  color: var(--text-1);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 2px;
+}
+
+/* Main Screens */
+#mainStage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: fadeSlideUp 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Hero */
+.hero {
+  text-align: center;
+  padding: 2px 0;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--gold-dim);
+  border: 1px solid var(--border-gold);
+  color: var(--gold-light);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.hero-sub {
+  margin: 6px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+  line-height: 1.4;
+}
+
+/* Panels */
+.panel {
+  background: rgba(28, 24, 41, 0.9);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.panel-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-2);
+  margin-bottom: 10px;
+}
+
+.panel-label .hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+  text-align: end;
+}
+
+/* Stepper Grid */
+.config-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.stepper-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.stepper-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
+  text-align: center;
+}
+
+.stepper-ctrl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 4px;
+}
+
+.step-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 20px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.step-btn:active:not(:disabled) {
+  transform: scale(0.92);
+  background: var(--gold-dim);
+  border-color: var(--gold);
+}
+
+.step-btn:disabled {
+  opacity: 0.34;
+  cursor: not-allowed;
+}
+
+.step-val {
+  font-size: 26px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-light);
+  min-width: 34px;
+  text-align: center;
+}
+
+.step-val.red {
+  color: var(--red-light);
+}
+
+/* Player Chips */
+.player-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.p-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.p-chip:hover {
+  border-color: var(--border-gold);
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.p-chip .edit-ic {
+  font-size: 11px;
+  opacity: 0.6;
+}
+
+/* Word Packs */
+.pack-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pack-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 11px 11px;
+  text-align: start;
+  cursor: pointer;
+  color: var(--text-1);
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  touch-action: manipulation;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.pack-card:hover {
+  background: var(--bg-card-hover);
+}
+
+.pack-card.selected {
+  border-color: var(--gold);
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.18), rgba(36, 31, 53, 0.95));
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25), 0 8px 20px -8px rgba(245, 158, 11, 0.32);
+}
+
+.pack-emoji {
+  font-size: 20px;
+  line-height: 1.15;
+}
+
+.pack-name {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.pack-desc {
+  font-size: 11px;
+  color: var(--text-3);
+  line-height: 1.3;
+}
+
+.pack-card.selected .pack-desc {
+  color: var(--text-2);
+}
+
+/* Buttons */
+.setup-actions,
+.action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.btn {
+  width: 100%;
+  min-height: 54px;
+  border-radius: 16px;
+  border: none;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.015em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  touch-action: manipulation;
+  transition: transform 0.13s ease, opacity 0.2s ease, background 0.18s ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 55%, #D97706 100%);
+  color: #1A1205;
+  box-shadow: 0 10px 24px -6px rgba(245, 158, 11, 0.5);
+}
+
+.btn-red {
+  background: linear-gradient(135deg, #FB7185 0%, #F43F5E 55%, #BE123C 100%);
+  color: #FFFFFF;
+  box-shadow: 0 10px 24px -6px rgba(244, 63, 94, 0.48);
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--text-1);
+}
+
+.btn-subtle {
+  min-height: 46px;
+  font-size: 14px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+}
+
+.btn-subtle:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-1);
+}
+
+/* Pass & Peek Screen */
+.progress-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.progress-dots {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+}
+
+.p-dot {
+  height: 6px;
+  flex: 1;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  transition: background 0.25s ease;
+}
+
+.p-dot.done {
+  background: var(--green);
+}
+
+.p-dot.current {
+  background: var(--gold);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
+}
+
+.progress-text {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.handoff-header {
+  text-align: center;
+  padding: 4px 0;
+}
+
+.handoff-label {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.handoff-player {
+  margin-top: 6px;
+  font-size: 26px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+.handoff-avatar {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 14px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.secret-card-stage {
+  width: 100%;
+}
+
+/* Text selection disabled strictly on the hold-to-peek card surface only */
+.secret-card {
+  position: relative;
+  width: 100%;
+  min-height: 270px;
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.14), transparent 60%),
+    linear-gradient(160deg, #27213B 0%, #171324 100%);
+  border: 2px solid rgba(245, 158, 11, 0.36);
+  box-shadow: 0 22px 48px -14px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+  transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.secret-card::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border-radius: 18px;
+  border: 1px dashed rgba(245, 158, 11, 0.24);
+  pointer-events: none;
+}
+
+.secret-card.peeking {
+  transform: scale(0.985);
+  border-color: var(--gold-light);
+  background:
+    radial-gradient(circle at 50% 45%, rgba(245, 158, 11, 0.26), transparent 68%),
+    linear-gradient(160deg, #2D2345 0%, #1A142B 100%);
+  box-shadow: 0 0 36px rgba(245, 158, 11, 0.32), inset 0 0 24px rgba(245, 158, 11, 0.12);
+}
+
+.card-sealed,
+.card-revealed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.secret-card .card-revealed {
+  display: none;
+}
+
+.secret-card.peeking .card-sealed {
+  display: none;
+}
+
+.secret-card.peeking .card-revealed {
+  display: flex;
+  animation: popWord 0.16s cubic-bezier(0.18, 0.9, 0.3, 1.15);
+}
+
+@keyframes popWord {
+  from { opacity: 0; transform: scale(0.88); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.hold-ring {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(245, 158, 11, 0.12);
+  border: 2px solid var(--gold);
+  color: var(--gold-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: pulseRing 2.2s infinite;
+}
+
+@keyframes pulseRing {
+  0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+  70% { box-shadow: 0 0 0 18px rgba(245, 158, 11, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+}
+
+.sealed-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--gold-light);
+}
+
+.sealed-sub {
+  font-size: 13px;
+  color: var(--text-2);
+  max-width: 260px;
+  line-height: 1.45;
+}
+
+.word-tag {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+}
+
+.secret-word-text {
+  font-size: clamp(28px, 8vw, 38px);
+  font-weight: 900;
+  color: #FFFFFF;
+  text-shadow: 0 4px 20px rgba(245, 158, 11, 0.4);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.release-hint {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.peek-status {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-3);
+  min-height: 22px;
+}
+
+.peek-status.ready {
+  color: var(--green-light);
+  font-weight: 700;
+}
+
+/* Discuss & Vote Screen */
+.round-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  flex-wrap: wrap;
+}
+
+.round-title {
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--gold-light);
+}
+
+.round-stats {
+  font-size: 12px;
+  color: var(--text-2);
+  margin-top: 2px;
+}
+
+.timer-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 6px 8px;
+}
+
+.timer-box.urgent {
+  border-color: var(--red);
+  background: var(--red-dim);
+  animation: urgentPulse 1s infinite;
+}
+
+@keyframes urgentPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.4); }
+  50% { box-shadow: 0 0 0 6px rgba(244, 63, 94, 0); }
+}
+
+.timer-digits {
+  font-size: 18px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  min-width: 52px;
+  text-align: center;
+  color: var(--text-1);
+}
+
+.timer-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text-1);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+}
+
+.speaker-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(245, 158, 11, 0.04));
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.reroll-btn {
+  flex: none;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 158, 11, 0.44);
+  color: var(--gold-light);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.vote-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.vote-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 13px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  color: var(--text-1);
+  font: inherit;
+  touch-action: manipulation;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease;
+}
+
+.vote-card:hover:not(:disabled) {
+  background: var(--bg-card-hover);
+  transform: translateY(-1px);
+}
+
+.vote-card.selected {
+  border-color: var(--red);
+  background: linear-gradient(155deg, rgba(244, 63, 94, 0.22), rgba(36, 31, 53, 0.96));
+  box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.35), 0 12px 24px -10px rgba(244, 63, 94, 0.5);
+}
+
+.vote-card.eliminated {
+  opacity: 0.48;
+  cursor: not-allowed;
+  background: rgba(20, 17, 30, 0.72);
+  border-style: dashed;
+}
+
+.vote-avatar {
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.vote-name {
+  font-size: 15px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.vote-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-2);
+}
+
+.vote-card.selected .vote-badge {
+  background: var(--red);
+  color: #FFFFFF;
+}
+
+.vote-badge.out-civ {
+  background: rgba(148, 163, 184, 0.2);
+  color: #CBD5E1;
+}
+
+.vote-badge.out-spy {
+  background: var(--red-dim);
+  color: var(--red-light);
+  border: 1px solid rgba(244, 63, 94, 0.42);
+}
+
+/* Result Screen */
+.winner-banner {
+  text-align: center;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.2), rgba(28, 24, 41, 0.94));
+  border: 1.5px solid var(--gold);
+}
+
+.winner-banner.spy-win {
+  background: linear-gradient(145deg, rgba(244, 63, 94, 0.22), rgba(28, 24, 41, 0.94));
+  border-color: var(--red);
+}
+
+.winner-emoji {
+  font-size: 40px;
+  line-height: 1.1;
+}
+
+.winner-banner h2 {
+  margin: 6px 0 4px;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.winner-banner p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.words-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.word-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 13px 10px;
+  text-align: center;
+}
+
+.word-box.spy {
+  border-color: rgba(244, 63, 94, 0.44);
+  background: linear-gradient(180deg, rgba(244, 63, 94, 0.14), rgba(36, 31, 53, 0.9));
+}
+
+.word-box.civ {
+  border-color: rgba(16, 185, 129, 0.4);
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.12), rgba(36, 31, 53, 0.9));
+}
+
+.word-box-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
+  margin-bottom: 5px;
+}
+
+.word-box-val {
+  font-size: 18px;
+  font-weight: 900;
+  color: #FFFFFF;
+  overflow-wrap: anywhere;
+}
+
+.roster-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.roster-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.roster-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.roster-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.roster-status {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.role-tag {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.role-tag.spy {
+  background: var(--red-dim);
+  color: var(--red-light);
+  border: 1px solid rgba(244, 63, 94, 0.36);
+}
+
+.role-tag.civ {
+  background: var(--green-dim);
+  color: var(--green-light);
+  border: 1px solid rgba(16, 185, 129, 0.34);
+}
+
+.poster-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.poster-label {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+#posterCanvas {
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  border-radius: 18px;
+  border: 1px solid rgba(245, 158, 11, 0.36);
+  box-shadow: 0 20px 44px -10px rgba(0, 0, 0, 0.75);
+  display: block;
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(10, 8, 16, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.reveal-modal {
+  width: 100%;
+  max-width: 390px;
+  max-height: 86dvh;
+  overflow-y: auto;
+  background: linear-gradient(165deg, #251F38 0%, #151220 100%);
+  border: 2px solid var(--border-gold);
+  border-radius: 26px;
+  padding: 24px 20px 20px;
+  text-align: center;
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.8);
+  animation: modalBounce 0.28s cubic-bezier(0.18, 0.9, 0.3, 1.15);
+}
+
+.reveal-modal.is-spy {
+  border-color: var(--red);
+  box-shadow: 0 0 50px rgba(244, 63, 94, 0.32);
+}
+
+@keyframes modalBounce {
+  from { opacity: 0; transform: scale(0.88) translateY(14px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.reveal-emoji {
+  font-size: 56px;
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+
+.rename-emoji {
+  font-size: 42px;
+}
+
+.reveal-role-pill {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.reveal-role-pill.civ {
+  background: rgba(148, 163, 184, 0.2);
+  color: #E2E8F0;
+}
+
+.reveal-role-pill.spy {
+  background: var(--red);
+  color: #FFFFFF;
+}
+
+.reveal-headline {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
+.rename-title {
+  font-size: 20px;
+}
+
+.reveal-sub {
+  margin: 8px 0 20px;
+  font-size: 14px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.rename-input {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-gold);
+  background: rgba(0, 0, 0, 0.36);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  outline: none;
+  margin: 12px 0 18px;
+  text-align: center;
+}
+
+.modal-btn-row {
+  display: flex;
+  gap: 10px;
+}
+
+.modal-btn {
+  min-height: 48px;
+  font-size: 15px;
+}
+
+/* Help Dialog */
+dialog {
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--border-gold);
+  border-radius: 22px;
+  background: #1C1829;
+  color: var(--text-1);
+  padding: 20px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+}
+
+dialog::backdrop {
+  background: rgba(8, 6, 14, 0.78);
+  backdrop-filter: blur(6px);
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.dialog-header h2 {
+  margin: 0;
+  font-size: 20px;
+  color: var(--gold-light);
+}
+
+#close {
+  min-width: 42px;
+  min-height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.guide-sections p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.guide-sections strong {
+  color: var(--text-1);
+}
+
+dialog h3 {
+  margin: 14px 0 4px;
+  font-size: 15px;
+  color: var(--gold-light);
+}
+
+dialog p {
+  margin: 4px 0 10px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+#update {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-gold);
+  border-radius: 12px;
+  background: var(--gold-dim);
+  color: var(--gold-light);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+
+#update[hidden] {
+  display: none;
+}
+
+#update:disabled {
+  opacity: 0.6;
+}
+
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: 13px;
+  color: var(--green-light);
+}
+
+#offline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 48px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--text-1);
+  text-decoration: none;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+#offline small {
+  font-size: 12px;
+  color: var(--text-3);
+  font-weight: 600;
+}
+
+/* Version History inside Help */
+#versions {
+  margin-block: 14px;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--gold-light);
+  cursor: pointer;
+}
+
+#versions[open] {
+  padding-bottom: 10px;
+}
+
+#versions p {
+  margin: 6px 0 12px;
+  font-size: 13px;
+}
+
+.current-version {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+#pastVersions {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+#pastVersions div {
+  flex: 1 0 6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+#pastVersions time {
+  display: block;
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+#pastVersions span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 2 0 max-content;
+  max-width: 100%;
+}
+
+#pastVersions a,
+#allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-1);
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid var(--border);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  min-width: 48px;
+  min-height: 42px;
+  text-align: center;
+  cursor: pointer;
+}
+
+#allVersions {
+  width: 100%;
+  margin-top: 6px;
+}
+
+dialog footer {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 14px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+dialog footer a,
+dialog footer summary {
+  color: var(--gold-light);
+  text-decoration: none;
+  font-weight: 700;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+dialog footer a:hover {
+  text-decoration: underline;
+}
+
+dialog pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  line-height: 1.45;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 10px;
+  border-radius: 10px;
+  color: var(--text-2);
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: max(22px, env(safe-area-inset-bottom, 22px));
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  max-width: calc(100vw - 32px);
+  background: rgba(30, 26, 46, 0.96);
+  border: 1px solid var(--border-gold);
+  color: var(--text-1);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  z-index: 120;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+  text-align: center;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 370px) {
+  .config-grid,
+  .pack-grid,
+  .words-compare,
+  .vote-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <strong class="brand-name" id="brandName">Undercover Pass</strong>
+        <small class="release" dir="ltr"><span id="version">v001</span> · Beta by TaiOne</small>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btnRestartTop" type="button" aria-label="Restart game" title="Restart" hidden>↺</button>
+        <button class="icon-btn" id="btnSound" type="button" aria-label="Sound on" aria-pressed="true" title="Sound">🔊</button>
+        <select id="language" aria-label="Language"></select>
+        <button class="icon-btn help-btn" id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main id="mainStage">
+      <!-- ==================== SCREEN 1: SETUP ==================== -->
+      <section id="screen-setup" class="screen active" aria-labelledby="setupHeading">
+        <div class="hero">
+          <div class="hero-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span id="setupBadge" data-ui="badge">Pass-and-Play Party Game</span>
+          </div>
+          <h1 class="hero-sub" id="setupHeading" data-ui="subtitle">3-sec setup · Hold to peek, release to hide</h1>
+        </div>
+
+        <div class="panel">
+          <div class="panel-label">
+            <span data-ui="cfgPlayers">Players &amp; Roles</span>
+            <span class="hint" id="roleSummaryHint">3 Civilians vs 1 Spy</span>
+          </div>
+
+          <div class="config-grid">
+            <div class="stepper-box">
+              <span class="stepper-title" data-ui="totalPlayers">Players (4–10)</span>
+              <div class="stepper-ctrl" dir="ltr">
+                <button class="step-btn" id="btnPMinus" type="button" aria-label="Decrease players">−</button>
+                <span class="step-val" id="valPlayers">4</span>
+                <button class="step-btn" id="btnPPlus" type="button" aria-label="Increase players">+</button>
+              </div>
+            </div>
+
+            <div class="stepper-box">
+              <span class="stepper-title" data-ui="spyCount">Undercovers (1–2)</span>
+              <div class="stepper-ctrl" dir="ltr">
+                <button class="step-btn" id="btnSMinus" type="button" aria-label="Decrease undercovers">−</button>
+                <span class="step-val red" id="valSpies">1</span>
+                <button class="step-btn" id="btnSPlus" type="button" aria-label="Increase undercovers">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-chips" id="playerChips"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-label">
+            <span data-ui="choosePack">Pick a Word Pack</span>
+            <span class="hint" id="packCountHint">24 bilingual pairs</span>
+          </div>
+          <div class="pack-grid" id="packGrid"></div>
+        </div>
+
+        <div class="setup-actions">
+          <button class="btn btn-gold" id="btnStartGame" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+            <span data-ui="startBtn">Deal Cards</span>
+          </button>
+          <button class="btn btn-subtle" id="btnShareApp" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+            <span data-ui="shareApp">Share with Friends</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2: PASS & PEEK ==================== -->
+      <section id="screen-pass" class="screen" hidden aria-labelledby="passPlayerName">
+        <div class="progress-bar-wrap">
+          <div class="progress-dots" id="passDots" aria-hidden="true"></div>
+          <span class="progress-text" id="passProgressText" dir="ltr">1 / 4</span>
+        </div>
+
+        <div class="handoff-header">
+          <div class="handoff-label" data-ui="passTo">Pass the phone to</div>
+          <div class="handoff-player">
+            <span class="handoff-avatar" id="passAvatar" aria-hidden="true">🦊</span>
+            <span id="passPlayerName">Player 1</span>
+          </div>
+        </div>
+
+        <div class="secret-card-stage">
+          <div class="secret-card" id="secretCard" role="button" tabindex="0" aria-label="Hold to reveal secret word">
+            <div class="card-sealed">
+              <div class="hold-ring" aria-hidden="true">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11V4a2 2 0 1 1 4 0v6"/><path d="M8 12V7a2 2 0 0 1 4 0v4"/><path d="M16 10a2 2 0 0 1 4 0v4a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7v-1a2 2 0 0 1 4 0"/></svg>
+              </div>
+              <div class="sealed-title" data-ui="holdTitle">Hold Card to Peek Secret Word</div>
+              <div class="sealed-sub" data-ui="holdSub">Make sure nobody is peeking! Release to hide immediately.</div>
+            </div>
+            <div class="card-revealed">
+              <span class="word-tag" data-ui="yourWordTag">YOUR SECRET WORD</span>
+              <div class="secret-word-text" id="secretWordDisplay">—</div>
+              <div class="release-hint" data-ui="releaseHint">Release finger to hide</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="peek-status" id="peekStatus" role="status" aria-live="polite" data-ui="mustPeekHint">Hold the card above to memorize your word first</div>
+
+        <button class="btn btn-gold" id="btnNextPlayer" type="button" disabled>
+          <span id="btnNextPlayerText">Got it, Pass to Next →</span>
+        </button>
+      </section>
+
+      <!-- ==================== SCREEN 3: DISCUSS & VOTE ==================== -->
+      <section id="screen-discuss" class="screen" hidden aria-labelledby="roundTitle">
+        <div class="round-banner">
+          <div>
+            <div class="round-title" id="roundTitle">Round 1 Discussion</div>
+            <div class="round-stats" id="roundStats">4 Alive · 1 Undercover left</div>
+          </div>
+          <div class="timer-box" id="timerBox">
+            <span class="timer-digits" id="timerDisplay" dir="ltr">02:00</span>
+            <button class="timer-btn" id="btnTimerToggle" type="button" aria-label="Start timer" title="Start / Pause">▶</button>
+            <button class="timer-btn" id="btnTimerReset" type="button" aria-label="Reset timer" title="Reset">↺</button>
+          </div>
+        </div>
+
+        <div class="speaker-pill">
+          <span id="firstSpeakerText">First Speaker: Player 1</span>
+          <button class="reroll-btn" id="btnRerollSpeaker" type="button" data-ui="reroll">Reroll</button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-label">
+            <span data-ui="voteInstruction">Tap the most suspicious player to eliminate</span>
+            <span class="hint" id="selectedHint">None selected</span>
+          </div>
+          <div class="vote-grid" id="voteGrid"></div>
+        </div>
+
+        <button class="btn btn-red" id="btnExecute" type="button" disabled>
+          <span id="btnExecuteText">Select a suspect first</span>
+        </button>
+      </section>
+
+      <!-- ==================== SCREEN 4: RESULT & POSTER ==================== -->
+      <section id="screen-result" class="screen" hidden aria-labelledby="winnerTitle">
+        <div class="winner-banner" id="winnerBanner">
+          <div class="winner-emoji" id="winnerEmoji" aria-hidden="true">🎉</div>
+          <h2 id="winnerTitle">Civilians Win!</h2>
+          <p id="winnerSub">Every undercover was exposed. Justice served!</p>
+        </div>
+
+        <div class="words-compare">
+          <div class="word-box civ">
+            <div class="word-box-lbl" data-ui="civWordLbl">🛡️ Civilian Word</div>
+            <div class="word-box-val" id="resCivWord">—</div>
+          </div>
+          <div class="word-box spy">
+            <div class="word-box-lbl" data-ui="spyWordLbl">🕵️ Undercover Word</div>
+            <div class="word-box-val" id="resSpyWord">—</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-label">
+            <span data-ui="fullRoster">Full Identity Reveal</span>
+            <span class="hint" id="awardMiniTag">🏆 MVP Ready</span>
+          </div>
+          <div class="roster-list" id="resultRoster"></div>
+        </div>
+
+        <div class="panel poster-wrap">
+          <div class="panel-label poster-label">
+            <span data-ui="posterTitle">Tonight’s MVP Award Poster</span>
+            <span class="hint" dir="ltr">IG Story 9:16</span>
+          </div>
+          <canvas id="posterCanvas" width="720" height="1280" aria-label="Game result poster preview"></canvas>
+        </div>
+
+        <div class="action-stack">
+          <button class="btn btn-gold" id="btnDownloadPoster" type="button">
+            <span data-ui="savePoster">Save Poster (IG Story PNG)</span>
+          </button>
+          <button class="btn btn-ghost" id="btnSharePoster" type="button">
+            <span data-ui="sharePoster">Share Poster / Invite Friends</span>
+          </button>
+          <button class="btn btn-red" id="btnPlayAgain" type="button">
+            <span data-ui="playAgain">Play Again (New Word)</span>
+          </button>
+          <button class="btn btn-subtle" id="btnBackSetup" type="button">
+            <span data-ui="backSetup">Change Players / Pack</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Execution Reveal Modal -->
+  <div class="modal-backdrop" id="revealModal" hidden role="dialog" aria-modal="true" aria-labelledby="revHeadline">
+    <div class="reveal-modal" id="revealModalCard">
+      <div class="reveal-emoji" id="revEmoji" aria-hidden="true">😱</div>
+      <div class="reveal-role-pill civ" id="revRolePill">Innocent Civilian</div>
+      <h3 class="reveal-headline" id="revHeadline">Player Eliminated</h3>
+      <p class="reveal-sub" id="revSub">Wrong guess!</p>
+      <button class="btn btn-gold" id="btnModalContinue" type="button">Next Discussion Round →</button>
+    </div>
+  </div>
+
+  <!-- Rename Player Modal -->
+  <div class="modal-backdrop" id="renameModal" hidden role="dialog" aria-modal="true" aria-labelledby="renameHeading">
+    <div class="reveal-modal">
+      <div class="reveal-emoji rename-emoji" id="renameAvatar" aria-hidden="true">🦊</div>
+      <h3 class="reveal-headline rename-title" id="renameHeading" data-ui="renameTitle">Edit Player Name</h3>
+      <input type="text" class="rename-input" id="renameInput" maxlength="12" autocomplete="off">
+      <div class="modal-btn-row">
+        <button class="btn btn-ghost modal-btn" id="btnRenameCancel" type="button" data-ui="cancel">Cancel</button>
+        <button class="btn btn-gold modal-btn" id="btnRenameSave" type="button" data-ui="save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Restart Modal -->
+  <div class="modal-backdrop" id="restartModal" hidden role="dialog" aria-modal="true" aria-labelledby="restartHeading">
+    <div class="reveal-modal">
+      <div class="reveal-emoji rename-emoji" aria-hidden="true">↺</div>
+      <h3 class="reveal-headline rename-title" id="restartHeading" data-ui="restartTitle">End current round?</h3>
+      <p class="reveal-sub" data-ui="restartSub">Current progress and dealt words will be cleared and you’ll return to setup.</p>
+      <div class="modal-btn-row">
+        <button class="btn btn-ghost modal-btn" id="btnRestartCancel" type="button" data-ui="cancel">Cancel</button>
+        <button class="btn btn-red modal-btn" id="btnRestartConfirm" type="button" data-ui="restartConfirm">Back to Setup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help & Info Dialog -->
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-header">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" aria-label="Close">×</button>
+    </form>
+
+    <div class="guide-sections" id="guideContent">
+      <p id="guideIntro"></p>
+      <p id="guideHold"></p>
+      <p id="guideVote"></p>
+      <p id="guidePoster"></p>
+      <p id="guideLimits"></p>
+      <p id="guidePrivacy"></p>
+      <p id="guideShortcuts"></p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author">TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.</p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps" aria-label="More apps by TaiOne (opens in a new tab)">More apps by TaiOne ↗</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// Beta launch: full bilingual UI in English & Traditional Chinese (Taiwan).
+// All 18 locales keep complete shared shell/help/update/history/attribution strings.
+const messages = {
+  "en": {
+    "name": "English",
+    "moreApps": "More apps by TaiOne ↗",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。"
+  },
+  "ja": {
+    "name": "日本語",
+    "moreApps": "TaiOne の他のアプリを見る ↗",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+  },
+  "ko": {
+    "name": "한국어",
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+  },
+  "es": {
+    "name": "Español",
+    "moreApps": "Más apps de TaiOne ↗",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+  },
+  "pt": {
+    "name": "Português",
+    "moreApps": "Mais apps de TaiOne ↗",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+  },
+  "fr": {
+    "name": "Français",
+    "moreApps": "Autres apps de TaiOne ↗",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+  },
+  "de": {
+    "name": "Deutsch",
+    "moreApps": "Weitere Apps von TaiOne ↗",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+  },
+  "it": {
+    "name": "Italiano",
+    "moreApps": "Altre app di TaiOne ↗",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+  },
+  "ru": {
+    "name": "Русский",
+    "moreApps": "Другие приложения TaiOne ↗",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "moreApps": "TaiOne’ın diğer uygulamaları ↗",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+  },
+  "ar": {
+    "name": "العربية",
+    "moreApps": "المزيد من تطبيقات TaiOne ↗",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "moreApps": "TaiOne के और ऐप देखें ↗",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "moreApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "moreApps": "Aplikasi TaiOne lainnya ↗",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "moreApps": "Ứng dụng khác của TaiOne ↗",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+  },
+  "th": {
+    "name": "ไทย",
+    "moreApps": "แอปอื่น ๆ ของ TaiOne ↗",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Global app state read by site.js update guard.
+let currentScreen = 'setup';
+
+(() => {
+  const STORAGE_LANG = 'undercover-pass:lang';
+  const STORAGE_SOUND = 'undercover-pass:sound';
+  const STORAGE_SETUP = 'undercover-pass:setup';
+  const PUBLIC_URL = 'https://peterkuo.github.io/undercover-pass/';
+
+  // Safe storage wrapper using direct getItem/setItem/removeItem for archive isolation.
+  function readStore(key) {
+    try { return localStorage.getItem('archive:undercover-pass:v001:' + key); } catch { return null; }
+  }
+  function writeStore(key, val) {
+    try { localStorage.setItem('archive:undercover-pass:v001:' + key, val); } catch { /* Storage unavailable */ }
+  }
+  function removeStore(key) {
+    try { localStorage.removeItem('archive:undercover-pass:v001:' + key); } catch { /* Storage unavailable */ }
+  }
+
+  // ==================== WORD DATABASE (24 Bilingual Pairs) ====================
+  const WORD_PACKS = {
+    nightmarket: {
+      emoji: '🍜',
+      name: { 'zh-TW': '台灣夜市美食', en: 'Night Market' },
+      desc: { 'zh-TW': '珍奶、臭豆腐、鹹酥雞', en: 'Boba, Stinky Tofu...' },
+      pairs: [
+        { 'zh-TW': ['珍珠奶茶', '芋圓鮮奶'], en: ['Boba Milk Tea', 'Taro Ball Milk'] },
+        { 'zh-TW': ['臭豆腐', '榴槤'], en: ['Stinky Tofu', 'Durian'] },
+        { 'zh-TW': ['鹹酥雞', '炸雞排'], en: ['Popcorn Chicken', 'Fried Chicken Cutlet'] },
+        { 'zh-TW': ['蚵仔煎', '蛋餅'], en: ['Oyster Omelet', 'Egg Crepe'] },
+        { 'zh-TW': ['滷肉飯', '火雞肉飯'], en: ['Braised Pork Rice', 'Turkey Rice'] },
+        { 'zh-TW': ['芒果冰', '花生豆花'], en: ['Mango Shaved Ice', 'Tofu Pudding'] },
+        { 'zh-TW': ['大腸包小腸', '熱狗堡'], en: ['Sausage Rice Bun', 'Hot Dog'] },
+        { 'zh-TW': ['地瓜球', '章魚燒'], en: ['Sweet Potato Balls', 'Takoyaki'] }
+      ]
+    },
+    party: {
+      emoji: '🍻',
+      name: { 'zh-TW': '喝酒聚會梗', en: 'Party & Drinks' },
+      desc: { 'zh-TW': '宿醉、斷片、乾杯宵夜', en: 'Hangover, Blackout...' },
+      pairs: [
+        { 'zh-TW': ['宿醉', '失戀'], en: ['Hangover', 'Heartbreak'] },
+        { 'zh-TW': ['生啤酒', '氣泡水'], en: ['Draft Beer', 'Sparkling Water'] },
+        { 'zh-TW': ['喝到斷片', '失眠到天亮'], en: ['Blackout Drunk', 'All-Night Insomnia'] },
+        { 'zh-TW': ['調酒師', '咖啡師'], en: ['Bartender', 'Barista'] },
+        { 'zh-TW': ['微醺', '裝醉'], en: ['Tipsy', 'Fake Drunk'] },
+        { 'zh-TW': ['半夜宵夜', '飯店早餐'], en: ['Midnight Snack', 'Hotel Breakfast'] },
+        { 'zh-TW': ['KTV 麥霸', '浴室歌神'], en: ['Karaoke Hog', 'Shower Singer'] },
+        { 'zh-TW': ['真心話', '大冒險'], en: ['Truth', 'Dare'] }
+      ]
+    },
+    comedy: {
+      emoji: '🎬',
+      name: { 'zh-TW': '經典爆笑組', en: 'Classic Comedy' },
+      desc: { 'zh-TW': '前任、蚊子、老闆鬧鐘', en: 'Ex, Mosquito, Boss...' },
+      pairs: [
+        { 'zh-TW': ['前任', '蚊子'], en: ['Your Ex', 'Mosquito'] },
+        { 'zh-TW': ['老闆', '早上鬧鐘'], en: ['Your Boss', 'Morning Alarm'] },
+        { 'zh-TW': ['月光族', '吸血鬼'], en: ['Broke Spender', 'Vampire'] },
+        { 'zh-TW': ['社恐', '隱形人'], en: ['Social Anxiety', 'Invisible Man'] },
+        { 'zh-TW': ['健身房', '刑場'], en: ['The Gym', 'Torture Chamber'] },
+        { 'zh-TW': ['貓奴', '鏟屎官'], en: ['Cat Lover', 'Litter Scooper'] },
+        { 'zh-TW': ['看牙醫', '逛鬼屋'], en: ['Dentist Visit', 'Haunted House'] },
+        { 'zh-TW': ['已讀不回', '人間蒸發'], en: ['Left on Read', 'Ghosted Forever'] }
+      ]
+    },
+    random: {
+      emoji: '🎲',
+      name: { 'zh-TW': '隨機混合', en: 'Random Mix' },
+      desc: { 'zh-TW': '全題庫 24 組不重複輪播', en: 'All 24 pairs shuffled' },
+      pairs: []
+    }
+  };
+
+  const AVATARS = ['🦊', '🐻', '🦉', '🐱', '🐺', '🐼', '🦁', '🐸', '🦝', '🐙'];
+
+  // ==================== BILINGUAL UI TEXT (Beta: zh-TW & en) ====================
+  const UI = {
+    'zh-TW': {
+      brandName: '誰是臥底',
+      pageTitle: '誰是臥底 — Undercover Pass',
+      badge: '一機傳玩・防偷窺派對',
+      subtitle: '3 秒開局，長按看詞放開即蓋',
+      cfgPlayers: '人數與陣營配置',
+      totalPlayers: '玩家人數 (4–10)',
+      spyCount: '臥底人數 (1–2)',
+      choosePack: '選擇爆笑題包',
+      startBtn: '發牌開局',
+      shareApp: '分享給朋友',
+      passTo: '請將手機交給',
+      holdTitle: '長按牌面查看秘密詞彙',
+      holdSub: '確認旁邊沒有人偷看！手指一放開立刻自動蓋牌',
+      yourWordTag: '你的秘密詞彙',
+      releaseHint: '放開手指立刻隱藏',
+      mustPeekHint: '請先長按上方卡片記住你的詞彙',
+      peekedReady: '已查看！可以傳給下一位了',
+      nextPlayer: '記住了，傳給下一位 →',
+      allReady: '全員看完，開始討論！',
+      reroll: '重抽',
+      voteInstruction: '點選最可疑的玩家進行投票處決',
+      notSelected: '尚未選擇',
+      selectFirst: '請先選擇處決對象',
+      executeTarget: (name) => `投票處決「${name}」`,
+      roundTitle: (n) => `第 ${n} 輪發言討論`,
+      roundStats: (alive, spies) => `存活 ${alive} 人｜潛伏臥底 ${spies} 人`,
+      firstSpeaker: (av, name) => `本輪先手：${av} ${name}`,
+      roleSummary: (civ, spy) => `${civ} 平民 vs ${spy} 臥底`,
+      packCount: (n) => `${n} 組精選雙語詞庫`,
+      playerDefault: (i) => `玩家 ${i}`,
+      suspectTag: '鎖定嫌疑人',
+      aliveTag: '存活中',
+      outCivTag: '冤死平民',
+      outSpyTag: '臥底出局',
+      revCivPill: '冤死平民！',
+      revSpyPill: '抓到臥底！',
+      revHeadline: (name) => `「${name}」被處決出局`,
+      revCivSub: (remSpy) => `大家投錯人了！他只是無辜平民，場上還有 ${remSpy} 位臥底偷笑中…`,
+      revSpySub: (remSpy) => remSpy > 0
+        ? `漂亮！成功揪出一名臥底，場上仍有 ${remSpy} 位臥底潛伏！`
+        : '神準直覺！最後一位臥底已被當場逮捕！',
+      continueNext: '進入下一輪討論 →',
+      seeResult: '揭曉最終戰報 🏆',
+      civWinTitle: '平民陣營大獲全勝！',
+      civWinSub: '臥底全數落網，今晚誰也騙不了你們！',
+      spyWinTitle: '臥底陣營逆轉勝利！',
+      spyWinSub: '影帝級演技完美潛伏，平民全體被耍得團團轉！',
+      civWordLbl: '🛡️ 平民詞',
+      spyWordLbl: '🕵️ 臥底詞',
+      fullRoster: '全員身分揭曉',
+      posterTitle: '今晚影帝結算戰報卡',
+      savePoster: '儲存戰報海報（IG 限動 PNG）',
+      sharePoster: '分享戰報海報／邀請朋友',
+      playAgain: '馬上再來一局（換新題）',
+      backSetup: '調整人數與題包',
+      renameTitle: '修改玩家暱稱',
+      restartTitle: '確定結束目前這局？',
+      restartSub: '目前的發言進度與已發詞彙會清除，並回到開局設定畫面。',
+      restartConfirm: '回到設定',
+      cancel: '取消',
+      save: '儲存',
+      roleSpy: '🕵️ 臥底',
+      roleCiv: '🛡️ 平民',
+      survived: '存活',
+      outRound: (r) => `第 ${r} 輪出局`,
+      awardBestActor: '🏆 今晚最佳影帝',
+      awardWorstSpy: '🤡 今晚最雷臥底',
+      awardScapegoat: '💀 最慘背鍋俠',
+      awardDetective: '🔍 金牌神探',
+      toastAuto5: '2 位臥底至少需 5 人，已自動調為 5 人',
+      toastAuto1: '4 人局最多 1 位臥底，已自動調回 1 人',
+      toastSaved: '戰報海報已下載！快去發限動',
+      toastShared: '已分享！',
+      toastCopied: '已複製遊戲連結，快傳給朋友吧！',
+      toastCopyFail: '無法自動複製，請手動複製網址：' + PUBLIC_URL,
+      toastTimeUp: '討論時間到！立刻開始投票',
+      toastNewRound: '已換新題，重新發牌！',
+      posterBadge: 'UNDERCOVER PASS · 派對戰報',
+      posterFooter: '誰是臥底 一機傳玩 · peterkuo.github.io/undercover-pass/',
+      shareText: '一機就能開局的「誰是臥底」！長按看詞防偷窺、內建倒數與 IG 戰報海報：',
+      ariaSoundOn: '音效開啟（點擊靜音）',
+      ariaSoundOff: '音效關閉（點擊開啟）',
+      ariaRestart: '回到設定重新開局',
+      ariaTimerStart: '開始倒數',
+      ariaTimerPause: '暫停倒數',
+      ariaTimerReset: '重置計時器',
+      ariaMoreApps: '查看 TaiOne 的其他應用程式（另開分頁）',
+      ariaHoldCard: '長按牌面查看秘密詞彙，放開立即隱藏',
+      ariaEditPlayer: (name) => `修改 ${name} 的暱稱`,
+      ariaDecPlayers: '減少玩家人數',
+      ariaIncPlayers: '增加玩家人數',
+      ariaDecSpies: '減少臥底人數',
+      ariaIncSpies: '增加臥底人數',
+      guide: [
+        ['開局設定。', '選擇 4–10 人與 1–2 位臥底（4 人局自動鎖定 1 位臥底以防死局），點選頭像膠囊可修改玩家暱稱，再挑選喜歡的主題包後按「發牌開局」。'],
+        ['長按防偷窺傳機。', '依畫面提示把手機交給下一位玩家，', '長按牌面', '查看秘密詞彙，', '放開手指瞬間自動蓋牌', '；切回主畫面或來電中斷也會立即隱藏。看過詞後才會解鎖「傳給下一位」按鈕。'],
+        ['討論與投票處決。', '系統會隨機指定本輪先手（可重抽）並內建 02:00 討論倒數。公開發言後，點選嫌疑人卡片鎖定目標，再按底部紅色按鈕處決並揭曉身分。'],
+        ['結算與 9:16 戰報海報。', '分出勝負後可查看雙詞對照與全員身分，自動頒發「最佳影帝／最雷臥底／最慘背鍋俠／金牌神探」，並以原生 Canvas 離線繪製 ', '720×1280 PNG 戰報海報', '供下載或直接分享至限時動態。'],
+        ['音效、計時與裝置提醒。', '音效採 WebAudio 即時合成（不使用無聲音訊防休眠）。手機', '鎖屏、切換 App 或開啟靜音鍵', '時可能聽不到提示音；討論倒數以實際時間差計算，切回前景會顯示正確剩餘秒數。'],
+        ['隱私與本機儲存。', '本遊戲全程離線運作，零帳號、零伺服器。本機僅保存語言偏好、音效開關與開局設定（人數、臥底數、題包、暱稱）；', '秘密詞彙只在記憶體中', '，重新整理即清空。分享按鈕只帶出乾淨網址或當次產生的海報圖片。'],
+        ['安裝與捷徑。', '直接開啟即可 3 秒開局，無須額外設定 Siri 捷徑；若常在聚會現場遊玩，推薦依下方步驟', '加入主畫面', '離線使用。Beta 試作版目前優先完整提供繁體中文（台灣）與英文介面。']
+      ]
+    },
+    en: {
+      brandName: 'Undercover Pass',
+      pageTitle: 'Undercover Pass',
+      badge: 'Pass-and-Play Party Game',
+      subtitle: '3-sec setup · Hold to peek, release to hide',
+      cfgPlayers: 'Players & Roles',
+      totalPlayers: 'Players (4–10)',
+      spyCount: 'Undercovers (1–2)',
+      choosePack: 'Pick a Word Pack',
+      startBtn: 'Deal Cards',
+      shareApp: 'Share with Friends',
+      passTo: 'Pass the phone to',
+      holdTitle: 'Hold Card to Peek Secret Word',
+      holdSub: 'Make sure nobody is peeking! Release to hide immediately.',
+      yourWordTag: 'YOUR SECRET WORD',
+      releaseHint: 'Release finger to hide',
+      mustPeekHint: 'Hold the card above to memorize your word first',
+      peekedReady: 'Got it! Ready to pass',
+      nextPlayer: 'Got it, Pass to Next →',
+      allReady: 'Everyone Ready — Start Discussion!',
+      reroll: 'Reroll',
+      voteInstruction: 'Tap the most suspicious player to eliminate',
+      notSelected: 'None selected',
+      selectFirst: 'Select a suspect first',
+      executeTarget: (name) => `Eliminate “${name}”`,
+      roundTitle: (n) => `Round ${n} Discussion`,
+      roundStats: (alive, spies) => `${alive} Alive · ${spies} Undercover left`,
+      firstSpeaker: (av, name) => `First Speaker: ${av} ${name}`,
+      roleSummary: (civ, spy) => `${civ} Civilians vs ${spy} Spy`,
+      packCount: (n) => `${n} curated bilingual pairs`,
+      playerDefault: (i) => `Player ${i}`,
+      suspectTag: 'TARGET LOCKED',
+      aliveTag: 'Alive',
+      outCivTag: 'Innocent',
+      outSpyTag: 'Caught Spy',
+      revCivPill: 'INNOCENT CIVILIAN!',
+      revSpyPill: 'UNDERCOVER CAUGHT!',
+      revHeadline: (name) => `“${name}” Eliminated!`,
+      revCivSub: (remSpy) => `Wrong guess! They were innocent. ${remSpy} undercover(s) still hiding...`,
+      revSpySub: (remSpy) => remSpy > 0
+        ? `Bullseye! One spy down, ${remSpy} still lurking!`
+        : 'Nailed it! The last undercover has been busted!',
+      continueNext: 'Next Discussion Round →',
+      seeResult: 'Reveal Final Poster 🏆',
+      civWinTitle: 'Civilians Win!',
+      civWinSub: 'Every undercover was exposed. Justice served!',
+      spyWinTitle: 'Undercover Wins!',
+      spyWinSub: 'Oscar-worthy acting! The civilians got totally played.',
+      civWordLbl: '🛡️ Civilian Word',
+      spyWordLbl: '🕵️ Undercover Word',
+      fullRoster: 'Full Identity Reveal',
+      posterTitle: 'Tonight’s MVP Award Poster',
+      savePoster: 'Save Poster (IG Story PNG)',
+      sharePoster: 'Share Poster / Invite Friends',
+      playAgain: 'Play Again (New Word)',
+      backSetup: 'Change Players / Pack',
+      renameTitle: 'Edit Player Name',
+      restartTitle: 'End current round?',
+      restartSub: 'Current progress and dealt words will be cleared and you’ll return to setup.',
+      restartConfirm: 'Back to Setup',
+      cancel: 'Cancel',
+      save: 'Save',
+      roleSpy: '🕵️ Spy',
+      roleCiv: '🛡️ Civilian',
+      survived: 'Survived',
+      outRound: (r) => `Out R${r}`,
+      awardBestActor: '🏆 Best Actor MVP',
+      awardWorstSpy: '🤡 Clumsiest Spy',
+      awardScapegoat: '💀 First Scapegoat',
+      awardDetective: '🔍 Master Detective',
+      toastAuto5: '2 Spies need at least 5 players — set to 5',
+      toastAuto1: '4-player games allow 1 Spy — set back to 1',
+      toastSaved: 'Poster downloaded! Ready for IG Story',
+      toastShared: 'Shared!',
+      toastCopied: 'Link copied! Send it to your friends.',
+      toastCopyFail: 'Copy manually: ' + PUBLIC_URL,
+      toastTimeUp: 'Time is up! Cast your votes now',
+      toastNewRound: 'Fresh word dealt!',
+      posterBadge: 'UNDERCOVER PASS · PARTY REPORT',
+      posterFooter: 'Undercover Pass · peterkuo.github.io/undercover-pass/',
+      shareText: 'One-phone pass-and-play Undercover party game — hold to peek, timer & IG Story poster:',
+      ariaSoundOn: 'Sound on (tap to mute)',
+      ariaSoundOff: 'Sound off (tap to unmute)',
+      ariaRestart: 'Return to setup',
+      ariaTimerStart: 'Start timer',
+      ariaTimerPause: 'Pause timer',
+      ariaTimerReset: 'Reset timer',
+      ariaMoreApps: 'More apps by TaiOne (opens in a new tab)',
+      ariaHoldCard: 'Hold card to reveal secret word, release to hide',
+      ariaEditPlayer: (name) => `Edit name for ${name}`,
+      ariaDecPlayers: 'Decrease players',
+      ariaIncPlayers: 'Increase players',
+      ariaDecSpies: 'Decrease undercovers',
+      ariaIncSpies: 'Increase undercovers',
+      guide: [
+        ['Quick setup. ', 'Choose 4–10 players and 1–2 undercovers (4-player games lock to 1 spy to prevent instant ties). Tap any player chip to rename, pick a word pack, and press Deal Cards.'],
+        ['Hold-to-peek handoff. ', 'Pass the phone to the named player. ', 'Hold the card', ' to view the secret word and ', 'release to hide it instantly', '. Switching apps or losing focus also hides the card immediately. The Next button unlocks only after peeking.'],
+        ['Discussion & voting. ', 'Each round picks a random first speaker (with reroll) and offers a 02:00 discussion timer. Tap a suspect card to lock your choice, then press the red button to eliminate and reveal.'],
+        ['9:16 MVP poster. ', 'After the match ends, compare both secret words, see everyone’s role, and download or share a ', '720×1280 PNG Story poster', ' generated offline with HTML5 Canvas.'],
+        ['Audio & timer limits. ', 'Sound effects are synthesized on demand with WebAudio (no silent keep-alive audio). ', 'Screen lock, switching apps, or mute mode', ' can silence alerts. The countdown uses real clock timestamps so remaining time stays accurate when returning.'],
+        ['Privacy & local storage. ', 'Everything runs offline with no accounts or servers. Only language, sound toggle, and setup options (counts, pack, nicknames) are saved locally. ', 'Secret words stay in memory only', ' and reset on reload. Shared links never contain private game data.'],
+        ['Install & shortcuts. ', 'Ready in 3 seconds in any browser — no Siri shortcuts required. For frequent game nights, ', 'add it to your Home Screen', ' below for offline play. This Beta release ships with full English and Traditional Chinese (Taiwan) UI.']
+      ]
+    }
+  };
+
+  // ==================== WEBAUDIO SYNTHESIZER (on-demand only) ====================
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!state.soundEnabled) return null;
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, dur, type = 'sine', gainVal = 0.08, delay = 0) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  }
+
+  const SFX = {
+    tap: () => playTone(520, 0.06, 'triangle', 0.06),
+    peek: () => { playTone(340, 0.08, 'sine', 0.06); playTone(510, 0.1, 'sine', 0.05, 0.04); },
+    hide: () => playTone(260, 0.07, 'sine', 0.04),
+    catchSpy: () => {
+      playTone(440, 0.12, 'triangle', 0.1, 0);
+      playTone(554, 0.12, 'triangle', 0.1, 0.1);
+      playTone(659, 0.28, 'triangle', 0.12, 0.2);
+    },
+    wrongCiv: () => {
+      playTone(280, 0.18, 'sawtooth', 0.07, 0);
+      playTone(210, 0.34, 'sawtooth', 0.08, 0.16);
+    },
+    win: () => {
+      [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.24, 'triangle', 0.09, i * 0.09));
+    },
+    tick: () => playTone(880, 0.04, 'sine', 0.035)
+  };
+
+  // ==================== STATE ====================
+  const state = {
+    lang: 'en',       // 18-locale shell language for document/help/update strings
+    uiLang: 'en',     // Beta game UI language: 'zh-TW' or 'en'
+    soundEnabled: true,
+    playerCount: 4,
+    spyCount: 1,
+    selectedPack: 'nightmarket',
+    customNames: {},
+    usedPairKeys: [],
+    players: [],
+    currentPair: null,
+    passIndex: 0,
+    hasPeekedCurrent: false,
+    round: 1,
+    firstSpeakerId: 0,
+    selectedVoteId: null,
+    winner: null,
+    timerSec: 120,
+    timerEndAt: null,
+    timerRunning: false,
+    timerHandle: null,
+    lastTickSec: null,
+    editingNameIdx: null
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const screens = {
+    setup: $('screen-setup'),
+    pass: $('screen-pass'),
+    discuss: $('screen-discuss'),
+    result: $('screen-result')
+  };
+
+  function u(key, ...args) {
+    const val = UI[state.uiLang][key];
+    return typeof val === 'function' ? val(...args) : val;
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function loadPreferences() {
+    const savedSound = readStore(STORAGE_SOUND);
+    if (savedSound === '0') state.soundEnabled = false;
+    const raw = readStore(STORAGE_SETUP);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (Number.isInteger(parsed.playerCount) && parsed.playerCount >= 4 && parsed.playerCount <= 10) {
+          state.playerCount = parsed.playerCount;
+        }
+        if (parsed.spyCount === 1 || parsed.spyCount === 2) {
+          state.spyCount = parsed.spyCount;
+        }
+        if (state.playerCount < 5) state.spyCount = 1;
+        if (parsed.selectedPack && Object.hasOwn(WORD_PACKS, parsed.selectedPack)) {
+          state.selectedPack = parsed.selectedPack;
+        }
+        if (parsed.customNames && typeof parsed.customNames === 'object' && !Array.isArray(parsed.customNames)) {
+          const clean = {};
+          for (let i = 0; i < 10; i++) {
+            const val = parsed.customNames[i];
+            if (typeof val === 'string' && val.trim()) clean[i] = val.trim().slice(0, 12);
+          }
+          state.customNames = clean;
+        }
+      } catch { /* Ignore corrupted setup preference */ }
+    }
+  }
+
+  function saveSetup() {
+    writeStore(STORAGE_SETUP, JSON.stringify({
+      playerCount: state.playerCount,
+      spyCount: state.spyCount,
+      selectedPack: state.selectedPack,
+      customNames: state.customNames
+    }));
+  }
+
+  function resolveInitialLang() {
+    const paramLang = new URLSearchParams(location.search).get('lang');
+    const urlMatch = paramLang ? matchLanguage(paramLang) : null;
+    if (urlMatch) return { lang: urlMatch, manual: '' };
+    const saved = readStore(STORAGE_LANG);
+    const savedMatch = saved ? matchLanguage(saved) : null;
+    if (savedMatch) return { lang: savedMatch, manual: savedMatch };
+    const detected = detectLanguage(navigator.languages, navigator.language);
+    return { lang: detected, manual: '' };
+  }
+
+  function buildLanguageSelect(manualVal) {
+    const select = $('language');
+    select.replaceChildren();
+    const t = messages[state.lang] || messages.en;
+    const opts = [
+      ['', t.auto],
+      ['zh-TW', messages['zh-TW'].name],
+      ['en', messages.en.name]
+    ];
+    for (const [val, label] of opts) {
+      const opt = document.createElement('option');
+      opt.value = val;
+      opt.textContent = label;
+      select.appendChild(opt);
+    }
+    select.value = (manualVal === 'zh-TW' || manualVal === 'en') ? manualVal : '';
+    select.setAttribute('aria-label', t.language);
+  }
+
+  function renderGuide() {
+    const rows = u('guide');
+    const ids = ['guideIntro', 'guideHold', 'guideVote', 'guidePoster', 'guideLimits', 'guidePrivacy', 'guideShortcuts'];
+    ids.forEach((id, i) => {
+      const p = $(id);
+      p.replaceChildren();
+      const parts = rows[i];
+      parts.forEach((part, idx) => {
+        if (idx % 2 === 1 || (i === 0 && idx === 0) || (i === 1 && idx === 0) || (i === 2 && idx === 0) || (i === 3 && idx === 0) || (i === 4 && idx === 0) || (i === 5 && idx === 0) || (i === 6 && idx === 0)) {
+          const strong = document.createElement('strong');
+          strong.textContent = part;
+          p.appendChild(strong);
+        } else {
+          p.appendChild(document.createTextNode(part));
+        }
+      });
+    });
+  }
+
+  function applyLanguage(lang, manualOverride) {
+    state.lang = Object.hasOwn(messages, lang) ? lang : 'en';
+    state.uiLang = state.lang === 'zh-TW' ? 'zh-TW' : 'en';
+    const t = messages[state.lang];
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+    document.title = u('pageTitle');
+
+    document.querySelectorAll('[data-text]').forEach((el) => {
+      const key = el.dataset.text;
+      if (t[key]) el.textContent = t[key];
+    });
+    document.querySelectorAll('[data-ui]').forEach((el) => {
+      const key = el.dataset.ui;
+      if (UI[state.uiLang][key] && typeof UI[state.uiLang][key] === 'string') {
+        el.textContent = u(key);
+      }
+    });
+
+    $('brandName').textContent = u('brandName');
+    $('close').setAttribute('aria-label', t.close);
+    $('help').setAttribute('aria-label', t.help);
+    $('moreApps').setAttribute('aria-label', u('ariaMoreApps'));
+    $('btnRestartTop').setAttribute('aria-label', u('ariaRestart'));
+    $('btnPMinus').setAttribute('aria-label', u('ariaDecPlayers'));
+    $('btnPPlus').setAttribute('aria-label', u('ariaIncPlayers'));
+    $('btnSMinus').setAttribute('aria-label', u('ariaDecSpies'));
+    $('btnSPlus').setAttribute('aria-label', u('ariaIncSpies'));
+    $('secretCard').setAttribute('aria-label', u('ariaHoldCard'));
+    $('btnTimerReset').setAttribute('aria-label', u('ariaTimerReset'));
+    updateSoundUI();
+    updateTimerUI();
+
+    if (typeof manualOverride === 'string') {
+      buildLanguageSelect(manualOverride);
+    }
+
+    renderGuide();
+    renderSetup();
+    if (currentScreen === 'pass') renderPassScreen();
+    if (currentScreen === 'discuss') renderDiscussScreen();
+    if (currentScreen === 'result') renderResultScreen();
+  }
+
+  function updateSoundUI() {
+    $('btnSound').textContent = state.soundEnabled ? '🔊' : '🔇';
+    $('btnSound').classList.toggle('muted', !state.soundEnabled);
+    $('btnSound').setAttribute('aria-pressed', String(state.soundEnabled));
+    $('btnSound').setAttribute('aria-label', state.soundEnabled ? u('ariaSoundOn') : u('ariaSoundOff'));
+  }
+
+  function showScreen(name) {
+    currentScreen = name;
+    Object.keys(screens).forEach((k) => {
+      screens[k].hidden = k !== name;
+    });
+    $('btnRestartTop').hidden = name === 'setup';
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function getPlayerName(idx) {
+    return state.customNames[idx] || u('playerDefault', idx + 1);
+  }
+
+  function getAllPairs() {
+    return [
+      ...WORD_PACKS.nightmarket.pairs,
+      ...WORD_PACKS.party.pairs,
+      ...WORD_PACKS.comedy.pairs
+    ];
+  }
+
+  function pickWordPair() {
+    const pool = state.selectedPack === 'random'
+      ? getAllPairs()
+      : WORD_PACKS[state.selectedPack].pairs;
+
+    let available = pool.filter((p) => !state.usedPairKeys.includes(p['zh-TW'][0]));
+    if (available.length === 0) {
+      state.usedPairKeys = [];
+      available = pool;
+    }
+    const picked = available[Math.floor(Math.random() * available.length)];
+    state.usedPairKeys.push(picked['zh-TW'][0]);
+
+    const flip = Math.random() < 0.5;
+    return {
+      'zh-TW': flip ? [picked['zh-TW'][1], picked['zh-TW'][0]] : [picked['zh-TW'][0], picked['zh-TW'][1]],
+      en: flip ? [picked.en[1], picked.en[0]] : [picked.en[0], picked.en[1]]
+    };
+  }
+
+  // ==================== RENDER SETUP ====================
+  function renderSetup() {
+    $('valPlayers').textContent = String(state.playerCount);
+    $('valSpies').textContent = String(state.spyCount);
+    $('btnPMinus').disabled = state.playerCount <= 4;
+    $('btnPPlus').disabled = state.playerCount >= 10;
+    $('btnSMinus').disabled = state.spyCount <= 1;
+    $('btnSPlus').disabled = state.spyCount >= 2;
+
+    const civCount = state.playerCount - state.spyCount;
+    $('roleSummaryHint').textContent = u('roleSummary', civCount, state.spyCount);
+    $('packCountHint').textContent = u('packCount', getAllPairs().length);
+
+    const chipsWrap = $('playerChips');
+    chipsWrap.replaceChildren();
+    for (let i = 0; i < state.playerCount; i++) {
+      const name = getPlayerName(i);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'p-chip';
+      btn.setAttribute('aria-label', u('ariaEditPlayer', name));
+      const avSpan = document.createElement('span');
+      avSpan.setAttribute('aria-hidden', 'true');
+      avSpan.textContent = AVATARS[i];
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = name;
+      const editSpan = document.createElement('span');
+      editSpan.className = 'edit-ic';
+      editSpan.setAttribute('aria-hidden', 'true');
+      editSpan.textContent = '✎';
+      btn.append(avSpan, nameSpan, editSpan);
+      btn.addEventListener('click', () => openRenameModal(i));
+      chipsWrap.appendChild(btn);
+    }
+
+    const packGrid = $('packGrid');
+    packGrid.replaceChildren();
+    Object.keys(WORD_PACKS).forEach((key) => {
+      const pack = WORD_PACKS[key];
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'pack-card' + (state.selectedPack === key ? ' selected' : '');
+      card.setAttribute('aria-pressed', String(state.selectedPack === key));
+      const emoji = document.createElement('span');
+      emoji.className = 'pack-emoji';
+      emoji.setAttribute('aria-hidden', 'true');
+      emoji.textContent = pack.emoji;
+      const name = document.createElement('span');
+      name.className = 'pack-name';
+      name.textContent = pack.name[state.uiLang];
+      const desc = document.createElement('span');
+      desc.className = 'pack-desc';
+      desc.textContent = pack.desc[state.uiLang];
+      card.append(emoji, name, desc);
+      card.addEventListener('click', () => {
+        SFX.tap();
+        state.selectedPack = key;
+        saveSetup();
+        renderSetup();
+      });
+      packGrid.appendChild(card);
+    });
+  }
+
+  // ==================== MODALS ====================
+  function openRenameModal(idx) {
+    SFX.tap();
+    state.editingNameIdx = idx;
+    $('renameAvatar').textContent = AVATARS[idx];
+    $('renameInput').value = getPlayerName(idx);
+    $('renameModal').hidden = false;
+    setTimeout(() => {
+      $('renameInput').focus();
+      $('renameInput').select();
+    }, 60);
+  }
+
+  function closeRenameModal() {
+    $('renameModal').hidden = true;
+    state.editingNameIdx = null;
+  }
+
+  function openRestartModal() {
+    if (currentScreen === 'setup' || currentScreen === 'result') {
+      stopTimer();
+      endPeek(true);
+      renderSetup();
+      showScreen('setup');
+      return;
+    }
+    SFX.tap();
+    $('restartModal').hidden = false;
+    $('btnRestartCancel').focus();
+  }
+
+  function closeRestartModal() {
+    $('restartModal').hidden = true;
+  }
+
+  // ==================== GAME FLOW ====================
+  function startGame() {
+    SFX.tap();
+    stopTimer();
+    endPeek(true);
+    state.currentPair = pickWordPair();
+
+    const indices = Array.from({ length: state.playerCount }, (_, i) => i);
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    const spySet = new Set(indices.slice(0, state.spyCount));
+
+    state.players = Array.from({ length: state.playerCount }, (_, i) => ({
+      id: i,
+      name: getPlayerName(i),
+      avatar: AVATARS[i],
+      isSpy: spySet.has(i),
+      alive: true,
+      outRound: null
+    }));
+
+    state.passIndex = 0;
+    state.hasPeekedCurrent = false;
+    state.round = 1;
+    state.firstSpeakerId = -1;
+    state.selectedVoteId = null;
+    state.winner = null;
+
+    renderPassScreen();
+    showScreen('pass');
+  }
+
+  function renderPassScreen() {
+    const p = state.players[state.passIndex];
+    if (!p) return;
+    const dots = $('passDots');
+    dots.replaceChildren();
+    state.players.forEach((_, idx) => {
+      const d = document.createElement('div');
+      d.className = 'p-dot' + (idx < state.passIndex ? ' done' : idx === state.passIndex ? ' current' : '');
+      dots.appendChild(d);
+    });
+
+    $('passProgressText').textContent = `${state.passIndex + 1} / ${state.players.length}`;
+    $('passAvatar').textContent = p.avatar;
+    $('passPlayerName').textContent = p.name;
+
+    const pair = state.currentPair[state.uiLang];
+    $('secretWordDisplay').textContent = p.isSpy ? pair[1] : pair[0];
+    $('secretCard').classList.remove('peeking');
+
+    const isLast = state.passIndex === state.players.length - 1;
+    $('btnNextPlayer').disabled = !state.hasPeekedCurrent;
+    $('btnNextPlayerText').textContent = isLast ? u('allReady') : u('nextPlayer');
+
+    const status = $('peekStatus');
+    if (state.hasPeekedCurrent) {
+      status.textContent = u('peekedReady');
+      status.classList.add('ready');
+    } else {
+      status.textContent = u('mustPeekHint');
+      status.classList.remove('ready');
+    }
+  }
+
+  // Hold-to-Reveal Logic
+  const secretCard = $('secretCard');
+  let isHolding = false;
+
+  function startPeek(e) {
+    if (currentScreen !== 'pass') return;
+    if (e && e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e) e.preventDefault();
+    if (isHolding) return;
+    isHolding = true;
+    secretCard.classList.add('peeking');
+    SFX.peek();
+    if (navigator.vibrate) navigator.vibrate(15);
+
+    if (!state.hasPeekedCurrent) {
+      state.hasPeekedCurrent = true;
+      $('btnNextPlayer').disabled = false;
+      const status = $('peekStatus');
+      status.textContent = u('peekedReady');
+      status.classList.add('ready');
+    }
+  }
+
+  function endPeek(silent = false) {
+    if (!isHolding) return;
+    isHolding = false;
+    secretCard.classList.remove('peeking');
+    if (!silent) SFX.hide();
+  }
+
+  secretCard.addEventListener('pointerdown', startPeek);
+  secretCard.addEventListener('pointerleave', () => endPeek());
+  secretCard.addEventListener('pointercancel', () => endPeek());
+  secretCard.addEventListener('contextmenu', (e) => e.preventDefault());
+  window.addEventListener('pointerup', () => endPeek());
+  window.addEventListener('pointercancel', () => endPeek());
+  window.addEventListener('blur', () => endPeek(true));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') endPeek(true);
+    else if (state.timerRunning) syncTimerTick();
+  });
+
+  secretCard.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.code === 'Enter') {
+      if (!e.repeat) startPeek(e);
+      else e.preventDefault();
+    }
+  });
+  secretCard.addEventListener('keyup', (e) => {
+    if (e.code === 'Space' || e.code === 'Enter') endPeek();
+  });
+
+  // ==================== DISCUSS & VOTE ====================
+  function pickRandomSpeaker(avoidCurrent = false) {
+    const alive = state.players.filter((p) => p.alive);
+    if (alive.length === 0) return;
+    let pool = alive;
+    if (avoidCurrent && alive.length > 1) {
+      pool = alive.filter((p) => p.id !== state.firstSpeakerId);
+    }
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    state.firstSpeakerId = chosen.id;
+  }
+
+  function enterDiscussRound() {
+    state.selectedVoteId = null;
+    pickRandomSpeaker(false);
+    resetTimer(120);
+    renderDiscussScreen();
+    showScreen('discuss');
+  }
+
+  function renderDiscussScreen() {
+    const alivePlayers = state.players.filter((p) => p.alive);
+    const aliveSpies = alivePlayers.filter((p) => p.isSpy).length;
+
+    $('roundTitle').textContent = u('roundTitle', state.round);
+    $('roundStats').textContent = u('roundStats', alivePlayers.length, aliveSpies);
+
+    const speaker = state.players.find((p) => p.id === state.firstSpeakerId && p.alive) || alivePlayers[0];
+    if (speaker) {
+      $('firstSpeakerText').textContent = u('firstSpeaker', speaker.avatar, speaker.name);
+    }
+
+    const grid = $('voteGrid');
+    grid.replaceChildren();
+
+    state.players.forEach((p) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      const isSelected = state.selectedVoteId === p.id;
+      card.className = 'vote-card' + (!p.alive ? ' eliminated' : isSelected ? ' selected' : '');
+      card.disabled = !p.alive;
+      if (p.alive) card.setAttribute('aria-pressed', String(isSelected));
+
+      const av = document.createElement('span');
+      av.className = 'vote-avatar';
+      av.setAttribute('aria-hidden', 'true');
+      av.textContent = p.avatar;
+
+      const nm = document.createElement('span');
+      nm.className = 'vote-name';
+      nm.textContent = p.name;
+
+      const badge = document.createElement('span');
+      if (!p.alive) {
+        badge.className = 'vote-badge ' + (p.isSpy ? 'out-spy' : 'out-civ');
+        badge.textContent = p.isSpy ? u('outSpyTag') : u('outCivTag');
+      } else if (isSelected) {
+        badge.className = 'vote-badge';
+        badge.textContent = u('suspectTag');
+      } else {
+        badge.className = 'vote-badge';
+        badge.textContent = u('aliveTag');
+      }
+
+      card.append(av, nm, badge);
+      if (p.alive) {
+        card.addEventListener('click', () => {
+          SFX.tap();
+          state.selectedVoteId = isSelected ? null : p.id;
+          renderDiscussScreen();
+        });
+      }
+      grid.appendChild(card);
+    });
+
+    const selectedPlayer = state.players.find((p) => p.id === state.selectedVoteId && p.alive);
+    $('selectedHint').textContent = selectedPlayer ? `${selectedPlayer.avatar} ${selectedPlayer.name}` : u('notSelected');
+    $('btnExecute').disabled = !selectedPlayer;
+    $('btnExecuteText').textContent = selectedPlayer ? u('executeTarget', selectedPlayer.name) : u('selectFirst');
+  }
+
+  // Real-time timestamp-based countdown timer
+  function updateTimerUI() {
+    const m = String(Math.floor(state.timerSec / 60)).padStart(2, '0');
+    const s = String(state.timerSec % 60).padStart(2, '0');
+    $('timerDisplay').textContent = `${m}:${s}`;
+    $('btnTimerToggle').textContent = state.timerRunning ? '⏸' : '▶';
+    $('btnTimerToggle').setAttribute('aria-label', state.timerRunning ? u('ariaTimerPause') : u('ariaTimerStart'));
+    $('timerBox').classList.toggle('urgent', state.timerSec <= 15 && state.timerSec > 0 && state.timerRunning);
+  }
+
+  function stopTimer() {
+    if (state.timerRunning && state.timerEndAt) {
+      state.timerSec = Math.max(0, Math.ceil((state.timerEndAt - Date.now()) / 1000));
+    }
+    clearInterval(state.timerHandle);
+    state.timerHandle = null;
+    state.timerEndAt = null;
+    state.timerRunning = false;
+    state.lastTickSec = null;
+    updateTimerUI();
+  }
+
+  function resetTimer(sec = 120) {
+    stopTimer();
+    state.timerSec = sec;
+    updateTimerUI();
+  }
+
+  function syncTimerTick() {
+    if (!state.timerRunning || !state.timerEndAt) return;
+    const rem = Math.max(0, Math.ceil((state.timerEndAt - Date.now()) / 1000));
+    state.timerSec = rem;
+    if (rem <= 10 && rem > 0 && state.lastTickSec !== rem) {
+      state.lastTickSec = rem;
+      SFX.tick();
+    }
+    if (rem <= 0) {
+      stopTimer();
+      state.timerSec = 0;
+      updateTimerUI();
+      SFX.wrongCiv();
+      showToast(u('toastTimeUp'));
+      return;
+    }
+    updateTimerUI();
+  }
+
+  // ==================== RESULT & CANVAS 9:16 POSTER ====================
+  function computeAward() {
+    const spies = state.players.filter((p) => p.isSpy);
+    const civs = state.players.filter((p) => !p.isSpy);
+
+    if (state.winner === 'spy') {
+      const mvp = spies.find((p) => p.alive) || spies[0];
+      return { title: u('awardBestActor'), player: mvp };
+    }
+    const r1Spy = spies.find((p) => p.outRound === 1);
+    if (r1Spy) return { title: u('awardWorstSpy'), player: r1Spy };
+    const r1Civ = civs.find((p) => p.outRound === 1);
+    if (r1Civ) return { title: u('awardScapegoat'), player: r1Civ };
+    const survivor = civs.find((p) => p.alive) || civs[0];
+    return { title: u('awardDetective'), player: survivor };
+  }
+
+  function renderResultScreen() {
+    if (!state.currentPair || !state.players.length) return;
+    const isSpyWin = state.winner === 'spy';
+    $('winnerBanner').classList.toggle('spy-win', isSpyWin);
+    $('winnerEmoji').textContent = isSpyWin ? '🕵️‍♂️' : '🎉';
+    $('winnerTitle').textContent = isSpyWin ? u('spyWinTitle') : u('civWinTitle');
+    $('winnerSub').textContent = isSpyWin ? u('spyWinSub') : u('civWinSub');
+
+    const pair = state.currentPair[state.uiLang];
+    $('resCivWord').textContent = pair[0];
+    $('resSpyWord').textContent = pair[1];
+
+    const award = computeAward();
+    $('awardMiniTag').textContent = `${award.title}: ${award.player.name}`;
+
+    const roster = $('resultRoster');
+    roster.replaceChildren();
+    state.players.forEach((p) => {
+      const row = document.createElement('div');
+      row.className = 'roster-row';
+
+      const left = document.createElement('div');
+      left.className = 'roster-left';
+      const av = document.createElement('span');
+      av.setAttribute('aria-hidden', 'true');
+      av.textContent = p.avatar;
+      const nm = document.createElement('span');
+      nm.textContent = p.name;
+      left.append(av, nm);
+      if (p.id === award.player.id) {
+        const star = document.createElement('span');
+        star.style.color = '#FBBF24';
+        star.setAttribute('aria-label', 'MVP');
+        star.textContent = '★';
+        left.appendChild(star);
+      }
+
+      const right = document.createElement('div');
+      right.className = 'roster-right';
+      const st = document.createElement('span');
+      st.className = 'roster-status';
+      st.textContent = p.alive ? u('survived') : u('outRound', p.outRound);
+      const tag = document.createElement('span');
+      tag.className = 'role-tag ' + (p.isSpy ? 'spy' : 'civ');
+      tag.textContent = p.isSpy ? u('roleSpy') : u('roleCiv');
+      right.append(st, tag);
+
+      row.append(left, right);
+      roster.appendChild(row);
+    });
+
+    drawPosterCanvas(award);
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function fitText(ctx, text, maxWidth, startPx, minPx, weight = '900') {
+    let size = startPx;
+    while (size > minPx) {
+      ctx.font = `${weight} ${size}px system-ui, "Noto Sans TC", sans-serif`;
+      if (ctx.measureText(text).width <= maxWidth) return size;
+      size -= 2;
+    }
+    ctx.font = `${weight} ${minPx}px system-ui, "Noto Sans TC", sans-serif`;
+    return minPx;
+  }
+
+  function drawClippedText(ctx, text, x, y, maxWidth, startPx, minPx, weight = '700') {
+    fitText(ctx, text, maxWidth, startPx, minPx, weight);
+    let out = text;
+    if (ctx.measureText(out).width > maxWidth) {
+      while (out.length > 1 && ctx.measureText(out + '…').width > maxWidth) {
+        out = out.slice(0, -1);
+      }
+      out += '…';
+    }
+    ctx.fillText(out, x, y);
+  }
+
+  function drawPosterCanvas(award) {
+    const canvas = $('posterCanvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const W = canvas.width;
+    const H = canvas.height;
+    const isSpyWin = state.winner === 'spy';
+    const pair = state.currentPair[state.uiLang];
+
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0, '#13111C');
+    bgGrad.addColorStop(0.5, '#1D1730');
+    bgGrad.addColorStop(1, '#110E19');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    const glow = ctx.createRadialGradient(W / 2, 260, 20, W / 2, 260, 420);
+    glow.addColorStop(0, isSpyWin ? 'rgba(244, 63, 94, 0.34)' : 'rgba(245, 158, 11, 0.32)');
+    glow.addColorStop(1, 'rgba(19, 17, 28, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = isSpyWin ? 'rgba(244, 63, 94, 0.55)' : 'rgba(245, 158, 11, 0.55)';
+    ctx.lineWidth = 4;
+    roundRect(ctx, 28, 28, W - 56, H - 56, 36);
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#FBBF24';
+    ctx.font = 'bold 23px system-ui, "Noto Sans TC", sans-serif';
+    ctx.fillText(u('posterBadge'), W / 2, 96);
+
+    ctx.font = '90px system-ui, sans-serif';
+    ctx.fillText(isSpyWin ? '🕵️‍♂️' : '🎉', W / 2, 212);
+
+    ctx.fillStyle = '#FFFFFF';
+    drawClippedText(ctx, isSpyWin ? u('spyWinTitle') : u('civWinTitle'), W / 2, 288, W - 120, 42, 28, '900');
+
+    // Award box
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+    roundRect(ctx, 64, 336, W - 128, 180, 26);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.fillStyle = '#FBBF24';
+    drawClippedText(ctx, award.title, W / 2, 392, W - 168, 26, 20, '800');
+    ctx.fillStyle = '#FFFFFF';
+    drawClippedText(ctx, `${award.player.avatar} ${award.player.name}`, W / 2, 466, W - 168, 46, 26, '900');
+
+    // Secret Words Comparison
+    const boxW = (W - 148) / 2;
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+    roundRect(ctx, 64, 554, boxW, 148, 22);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(16, 185, 129, 0.5)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#6EE7B7';
+    ctx.font = '700 22px system-ui, "Noto Sans TC", sans-serif';
+    ctx.fillText(u('civWordLbl'), 64 + boxW / 2, 604);
+    ctx.fillStyle = '#FFFFFF';
+    drawClippedText(ctx, pair[0], 64 + boxW / 2, 662, boxW - 28, 34, 18, '900');
+
+    const rightX = 64 + boxW + 20;
+    ctx.fillStyle = 'rgba(244, 63, 94, 0.16)';
+    roundRect(ctx, rightX, 554, boxW, 148, 22);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(244, 63, 94, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#FDA4AF';
+    ctx.font = '700 22px system-ui, "Noto Sans TC", sans-serif';
+    ctx.fillText(u('spyWordLbl'), rightX + boxW / 2, 604);
+    ctx.fillStyle = '#FFFFFF';
+    drawClippedText(ctx, pair[1], rightX + boxW / 2, 662, boxW - 28, 34, 18, '900');
+
+    // Roster (1 col up to 5 players, 2 cols up to 10 players)
+    const startY = 758;
+    const maxPerCol = 5;
+    const twoCols = state.players.length > 5;
+    const rowH = twoCols ? 68 : 74;
+
+    state.players.forEach((p, i) => {
+      const col = twoCols ? Math.floor(i / maxPerCol) : 0;
+      const row = twoCols ? i % maxPerCol : i;
+      const x = twoCols ? (col === 0 ? 64 : W / 2 + 10) : 64;
+      const y = startY + row * rowH;
+      const w = twoCols ? (W - 148) / 2 : W - 128;
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+      roundRect(ctx, x, y, w, 54, 14);
+      ctx.fill();
+
+      ctx.fillStyle = '#F8FAFC';
+      ctx.textAlign = 'left';
+      drawClippedText(ctx, `${p.avatar} ${p.name}`, x + 14, y + 35, w - 122, 21, 15, '700');
+
+      ctx.fillStyle = p.isSpy ? '#FB7185' : '#6EE7B7';
+      ctx.font = '800 17px system-ui, "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(p.isSpy ? u('roleSpy') : u('roleCiv'), x + w - 14, y + 34);
+    });
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#8D86A6';
+    ctx.font = '600 19px system-ui, "Noto Sans TC", sans-serif';
+    ctx.fillText(u('posterFooter'), W / 2, H - 72);
+  }
+
+  function downloadPoster() {
+    SFX.tap();
+    const canvas = $('posterCanvas');
+    const filename = `undercover-pass-report-${Date.now()}.png`;
+    if (canvas.toBlob) {
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = url;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showToast(u('toastSaved'));
+      }, 'image/png');
+    } else {
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast(u('toastSaved'));
+    }
+  }
+
+  async function shareUrlOnly() {
+    const shareData = {
+      title: u('brandName'),
+      text: u('shareText'),
+      url: PUBLIC_URL
+    };
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        showToast(u('toastShared'));
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(PUBLIC_URL);
+      showToast(u('toastCopied'));
+    } catch {
+      showToast(u('toastCopyFail'));
+    }
+  }
+
+  async function sharePoster() {
+    SFX.tap();
+    const canvas = $('posterCanvas');
+    if (navigator.share && navigator.canShare && canvas.toBlob) {
+      try {
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+        if (blob) {
+          const file = new File([blob], 'undercover-pass-report.png', { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: u('brandName'),
+              text: u('shareText') + ' ' + PUBLIC_URL,
+              files: [file]
+            });
+            showToast(u('toastShared'));
+            return;
+          }
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    await shareUrlOnly();
+  }
+
+  // ==================== EVENT WIRING ====================
+  $('btnPMinus').addEventListener('click', () => {
+    if (state.playerCount <= 4) return;
+    SFX.tap();
+    state.playerCount--;
+    if (state.playerCount < 5 && state.spyCount > 1) {
+      state.spyCount = 1;
+      showToast(u('toastAuto1'));
+    }
+    saveSetup();
+    renderSetup();
+  });
+
+  $('btnPPlus').addEventListener('click', () => {
+    if (state.playerCount >= 10) return;
+    SFX.tap();
+    state.playerCount++;
+    saveSetup();
+    renderSetup();
+  });
+
+  $('btnSMinus').addEventListener('click', () => {
+    if (state.spyCount <= 1) return;
+    SFX.tap();
+    state.spyCount--;
+    saveSetup();
+    renderSetup();
+  });
+
+  $('btnSPlus').addEventListener('click', () => {
+    if (state.spyCount >= 2) return;
+    SFX.tap();
+    state.spyCount++;
+    if (state.playerCount < 5) {
+      state.playerCount = 5;
+      showToast(u('toastAuto5'));
+    }
+    saveSetup();
+    renderSetup();
+  });
+
+  $('btnStartGame').addEventListener('click', startGame);
+  $('btnShareApp').addEventListener('click', () => { SFX.tap(); shareUrlOnly(); });
+
+  $('btnNextPlayer').addEventListener('click', () => {
+    SFX.tap();
+    endPeek(true);
+    if (state.passIndex < state.players.length - 1) {
+      state.passIndex++;
+      state.hasPeekedCurrent = false;
+      renderPassScreen();
+    } else {
+      enterDiscussRound();
+    }
+  });
+
+  $('btnRerollSpeaker').addEventListener('click', () => {
+    SFX.tap();
+    pickRandomSpeaker(true);
+    renderDiscussScreen();
+  });
+
+  $('btnTimerToggle').addEventListener('click', () => {
+    SFX.tap();
+    if (state.timerRunning) {
+      stopTimer();
+    } else {
+      if (state.timerSec <= 0) state.timerSec = 120;
+      state.timerEndAt = Date.now() + state.timerSec * 1000;
+      state.timerRunning = true;
+      state.lastTickSec = null;
+      updateTimerUI();
+      state.timerHandle = setInterval(syncTimerTick, 250);
+    }
+  });
+
+  $('btnTimerReset').addEventListener('click', () => {
+    SFX.tap();
+    resetTimer(120);
+  });
+
+  $('btnExecute').addEventListener('click', () => {
+    const target = state.players.find((p) => p.id === state.selectedVoteId);
+    if (!target || !target.alive) return;
+
+    stopTimer();
+    target.alive = false;
+    target.outRound = state.round;
+
+    const alivePlayers = state.players.filter((p) => p.alive);
+    const aliveSpies = alivePlayers.filter((p) => p.isSpy).length;
+    const aliveCivs = alivePlayers.length - aliveSpies;
+
+    if (aliveSpies === 0) state.winner = 'civ';
+    else if (aliveSpies >= aliveCivs || alivePlayers.length <= 2) state.winner = 'spy';
+
+    $('revealModalCard').classList.toggle('is-spy', target.isSpy);
+    $('revEmoji').textContent = target.isSpy ? '🕵️' : '😱';
+    const pill = $('revRolePill');
+    pill.className = 'reveal-role-pill ' + (target.isSpy ? 'spy' : 'civ');
+    pill.textContent = target.isSpy ? u('revSpyPill') : u('revCivPill');
+    $('revHeadline').textContent = u('revHeadline', target.name);
+    $('revSub').textContent = target.isSpy ? u('revSpySub', aliveSpies) : u('revCivSub', aliveSpies);
+    $('btnModalContinue').textContent = state.winner ? u('seeResult') : u('continueNext');
+
+    if (target.isSpy) SFX.catchSpy();
+    else SFX.wrongCiv();
+
+    $('revealModal').hidden = false;
+    $('btnModalContinue').focus();
+  });
+
+  $('btnModalContinue').addEventListener('click', () => {
+    $('revealModal').hidden = true;
+    if (state.winner) {
+      SFX.win();
+      renderResultScreen();
+      showScreen('result');
+    } else {
+      state.round++;
+      enterDiscussRound();
+    }
+  });
+
+  $('btnDownloadPoster').addEventListener('click', downloadPoster);
+  $('btnSharePoster').addEventListener('click', sharePoster);
+  $('btnPlayAgain').addEventListener('click', () => {
+    showToast(u('toastNewRound'));
+    startGame();
+  });
+  $('btnBackSetup').addEventListener('click', () => {
+    SFX.tap();
+    stopTimer();
+    renderSetup();
+    showScreen('setup');
+  });
+
+  $('btnRestartTop').addEventListener('click', openRestartModal);
+  $('btnRestartCancel').addEventListener('click', closeRestartModal);
+  $('btnRestartConfirm').addEventListener('click', () => {
+    closeRestartModal();
+    stopTimer();
+    endPeek(true);
+    renderSetup();
+    showScreen('setup');
+  });
+
+  $('btnRenameCancel').addEventListener('click', closeRenameModal);
+  $('btnRenameSave').addEventListener('click', () => {
+    if (state.editingNameIdx !== null) {
+      const val = $('renameInput').value.trim().slice(0, 12);
+      if (val) state.customNames[state.editingNameIdx] = val;
+      else delete state.customNames[state.editingNameIdx];
+      saveSetup();
+      renderSetup();
+    }
+    closeRenameModal();
+  });
+  $('renameInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') $('btnRenameSave').click();
+  });
+
+  // Dismiss rename/restart modals on backdrop click or Escape
+  $('renameModal').addEventListener('click', (e) => {
+    if (e.target === $('renameModal')) closeRenameModal();
+  });
+  $('restartModal').addEventListener('click', (e) => {
+    if (e.target === $('restartModal')) closeRestartModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!$('renameModal').hidden) closeRenameModal();
+    else if (!$('restartModal').hidden) closeRestartModal();
+  });
+
+  $('btnSound').addEventListener('click', () => {
+    state.soundEnabled = !state.soundEnabled;
+    writeStore(STORAGE_SOUND, state.soundEnabled ? '1' : '0');
+    updateSoundUI();
+    if (state.soundEnabled) SFX.tap();
+  });
+
+  $('language').addEventListener('change', (e) => {
+    const val = e.target.value;
+    if (!val) {
+      removeStore(STORAGE_LANG);
+      const detected = detectLanguage(navigator.languages, navigator.language);
+      applyLanguage(detected, '');
+    } else {
+      writeStore(STORAGE_LANG, val);
+      applyLanguage(val, val);
+    }
+  });
+
+  const helpDialog = $('helpDialog');
+  $('help').addEventListener('click', () => {
+    SFX.tap();
+    if (helpDialog.showModal) helpDialog.showModal();
+    else helpDialog.setAttribute('open', '');
+  });
+
+  // ==================== INIT ====================
+  if (typeof RELEASE !== 'undefined') {
+    $('version').textContent = RELEASE;
+  }
+  loadPreferences();
+  const initial = resolveInitialLang();
+  applyLanguage(initial.lang, initial.manual);
+  showScreen('setup');
+})();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'undercover-pass-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
