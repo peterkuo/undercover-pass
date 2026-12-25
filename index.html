@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#13111C">
+  <meta name="apple-mobile-web-app-title" content="Undercover Pass">
+  <meta name="application-name" content="Undercover Pass">
+  <meta name="description" content="Pass-and-play Undercover party game for one phone. 3-second setup, hold to peek, release to hide, 24 bilingual word pairs, timer, and 9:16 MVP poster. Free, ad-free, offline-ready.">
+  <title>Undercover Pass</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <strong class="brand-name" id="brandName">Undercover Pass</strong>
+        <small class="release" dir="ltr"><span id="version">v001</span> · Beta by TaiOne</small>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btnRestartTop" type="button" aria-label="Restart game" title="Restart" hidden>↺</button>
+        <button class="icon-btn" id="btnSound" type="button" aria-label="Sound on" aria-pressed="true" title="Sound">🔊</button>
+        <select id="language" aria-label="Language"></select>
+        <button class="icon-btn help-btn" id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main id="mainStage">
+      <!-- ==================== SCREEN 1: SETUP ==================== -->
+      <section id="screen-setup" class="screen active" aria-labelledby="setupHeading">
+        <div class="hero">
+          <div class="hero-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span id="setupBadge" data-ui="badge">Pass-and-Play Party Game</span>
+          </div>
+          <h1 class="hero-sub" id="setupHeading" data-ui="subtitle">3-sec setup · Hold to peek, release to hide</h1>
+        </div>
+
+        <div class="panel">
+          <div class="panel-label">
+            <span data-ui="cfgPlayers">Players &amp; Roles</span>
+            <span class="hint" id="roleSummaryHint">3 Civilians vs 1 Spy</span>
+          </div>
+
+          <div class="config-grid">
+            <div class="stepper-box">
+              <span class="stepper-title" data-ui="totalPlayers">Players (4–10)</span>
+              <div class="stepper-ctrl" dir="ltr">
+                <button class="step-btn" id="btnPMinus" type="button" aria-label="Decrease players">−</button>
+                <span class="step-val" id="valPlayers">4</span>
+                <button class="step-btn" id="btnPPlus" type="button" aria-label="Increase players">+</button>
+              </div>
+            </div>
+
+            <div class="stepper-box">
+              <span class="stepper-title" data-ui="spyCount">Undercovers (1–2)</span>
+              <div class="stepper-ctrl" dir="ltr">
+                <button class="step-btn" id="btnSMinus" type="button" aria-label="Decrease undercovers">−</button>
+                <span class="step-val red" id="valSpies">1</span>
+                <button class="step-btn" id="btnSPlus" type="button" aria-label="Increase undercovers">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-chips" id="playerChips"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-label">
+            <span data-ui="choosePack">Pick a Word Pack</span>
+            <span class="hint" id="packCountHint">24 bilingual pairs</span>
+          </div>
+          <div class="pack-grid" id="packGrid"></div>
+        </div>
+
+        <div class="setup-actions">
+          <button class="btn btn-gold" id="btnStartGame" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+            <span data-ui="startBtn">Deal Cards</span>
+          </button>
+          <button class="btn btn-subtle" id="btnShareApp" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+            <span data-ui="shareApp">Share with Friends</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2: PASS & PEEK ==================== -->
+      <section id="screen-pass" class="screen" hidden aria-labelledby="passPlayerName">
+        <div class="progress-bar-wrap">
+          <div class="progress-dots" id="passDots" aria-hidden="true"></div>
+          <span class="progress-text" id="passProgressText" dir="ltr">1 / 4</span>
+        </div>
+
+        <div class="handoff-header">
+          <div class="handoff-label" data-ui="passTo">Pass the phone to</div>
+          <div class="handoff-player">
+            <span class="handoff-avatar" id="passAvatar" aria-hidden="true">🦊</span>
+            <span id="passPlayerName">Player 1</span>
+          </div>
+        </div>
+
+        <div class="secret-card-stage">
+          <div class="secret-card" id="secretCard" role="button" tabindex="0" aria-label="Hold to reveal secret word">
+            <div class="card-sealed">
+              <div class="hold-ring" aria-hidden="true">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11V4a2 2 0 1 1 4 0v6"/><path d="M8 12V7a2 2 0 0 1 4 0v4"/><path d="M16 10a2 2 0 0 1 4 0v4a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7v-1a2 2 0 0 1 4 0"/></svg>
+              </div>
+              <div class="sealed-title" data-ui="holdTitle">Hold Card to Peek Secret Word</div>
+              <div class="sealed-sub" data-ui="holdSub">Make sure nobody is peeking! Release to hide immediately.</div>
+            </div>
+            <div class="card-revealed">
+              <span class="word-tag" data-ui="yourWordTag">YOUR SECRET WORD</span>
+              <div class="secret-word-text" id="secretWordDisplay">—</div>
+              <div class="release-hint" data-ui="releaseHint">Release finger to hide</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="peek-status" id="peekStatus" role="status" aria-live="polite" data-ui="mustPeekHint">Hold the card above to memorize your word first</div>
+
+        <button class="btn btn-gold" id="btnNextPlayer" type="button" disabled>
+          <span id="btnNextPlayerText">Got it, Pass to Next →</span>
+        </button>
+      </section>
+
+      <!-- ==================== SCREEN 3: DISCUSS & VOTE ==================== -->
+      <section id="screen-discuss" class="screen" hidden aria-labelledby="roundTitle">
+        <div class="round-banner">
+          <div>
+            <div class="round-title" id="roundTitle">Round 1 Discussion</div>
+            <div class="round-stats" id="roundStats">4 Alive · 1 Undercover left</div>
+          </div>
+          <div class="timer-box" id="timerBox">
+            <span class="timer-digits" id="timerDisplay" dir="ltr">02:00</span>
+            <button class="timer-btn" id="btnTimerToggle" type="button" aria-label="Start timer" title="Start / Pause">▶</button>
+            <button class="timer-btn" id="btnTimerReset" type="button" aria-label="Reset timer" title="Reset">↺</button>
+          </div>
+        </div>
+
+        <div class="speaker-pill">
+          <span id="firstSpeakerText">First Speaker: Player 1</span>
+          <button class="reroll-btn" id="btnRerollSpeaker" type="button" data-ui="reroll">Reroll</button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-label">
+            <span data-ui="voteInstruction">Tap the most suspicious player to eliminate</span>
+            <span class="hint" id="selectedHint">None selected</span>
+          </div>
+          <div class="vote-grid" id="voteGrid"></div>
+        </div>
+
+        <button class="btn btn-red" id="btnExecute" type="button" disabled>
+          <span id="btnExecuteText">Select a suspect first</span>
+        </button>
+      </section>
+
+      <!-- ==================== SCREEN 4: RESULT & POSTER ==================== -->
+      <section id="screen-result" class="screen" hidden aria-labelledby="winnerTitle">
+        <div class="winner-banner" id="winnerBanner">
+          <div class="winner-emoji" id="winnerEmoji" aria-hidden="true">🎉</div>
+          <h2 id="winnerTitle">Civilians Win!</h2>
+          <p id="winnerSub">Every undercover was exposed. Justice served!</p>
+        </div>
+
+        <div class="words-compare">
+          <div class="word-box civ">
+            <div class="word-box-lbl" data-ui="civWordLbl">🛡️ Civilian Word</div>
+            <div class="word-box-val" id="resCivWord">—</div>
+          </div>
+          <div class="word-box spy">
+            <div class="word-box-lbl" data-ui="spyWordLbl">🕵️ Undercover Word</div>
+            <div class="word-box-val" id="resSpyWord">—</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-label">
+            <span data-ui="fullRoster">Full Identity Reveal</span>
+            <span class="hint" id="awardMiniTag">🏆 MVP Ready</span>
+          </div>
+          <div class="roster-list" id="resultRoster"></div>
+        </div>
+
+        <div class="panel poster-wrap">
+          <div class="panel-label poster-label">
+            <span data-ui="posterTitle">Tonight’s MVP Award Poster</span>
+            <span class="hint" dir="ltr">IG Story 9:16</span>
+          </div>
+          <canvas id="posterCanvas" width="720" height="1280" aria-label="Game result poster preview"></canvas>
+        </div>
+
+        <div class="action-stack">
+          <button class="btn btn-gold" id="btnDownloadPoster" type="button">
+            <span data-ui="savePoster">Save Poster (IG Story PNG)</span>
+          </button>
+          <button class="btn btn-ghost" id="btnSharePoster" type="button">
+            <span data-ui="sharePoster">Share Poster / Invite Friends</span>
+          </button>
+          <button class="btn btn-red" id="btnPlayAgain" type="button">
+            <span data-ui="playAgain">Play Again (New Word)</span>
+          </button>
+          <button class="btn btn-subtle" id="btnBackSetup" type="button">
+            <span data-ui="backSetup">Change Players / Pack</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Execution Reveal Modal -->
+  <div class="modal-backdrop" id="revealModal" hidden role="dialog" aria-modal="true" aria-labelledby="revHeadline">
+    <div class="reveal-modal" id="revealModalCard">
+      <div class="reveal-emoji" id="revEmoji" aria-hidden="true">😱</div>
+      <div class="reveal-role-pill civ" id="revRolePill">Innocent Civilian</div>
+      <h3 class="reveal-headline" id="revHeadline">Player Eliminated</h3>
+      <p class="reveal-sub" id="revSub">Wrong guess!</p>
+      <button class="btn btn-gold" id="btnModalContinue" type="button">Next Discussion Round →</button>
+    </div>
+  </div>
+
+  <!-- Rename Player Modal -->
+  <div class="modal-backdrop" id="renameModal" hidden role="dialog" aria-modal="true" aria-labelledby="renameHeading">
+    <div class="reveal-modal">
+      <div class="reveal-emoji rename-emoji" id="renameAvatar" aria-hidden="true">🦊</div>
+      <h3 class="reveal-headline rename-title" id="renameHeading" data-ui="renameTitle">Edit Player Name</h3>
+      <input type="text" class="rename-input" id="renameInput" maxlength="12" autocomplete="off">
+      <div class="modal-btn-row">
+        <button class="btn btn-ghost modal-btn" id="btnRenameCancel" type="button" data-ui="cancel">Cancel</button>
+        <button class="btn btn-gold modal-btn" id="btnRenameSave" type="button" data-ui="save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Restart Modal -->
+  <div class="modal-backdrop" id="restartModal" hidden role="dialog" aria-modal="true" aria-labelledby="restartHeading">
+    <div class="reveal-modal">
+      <div class="reveal-emoji rename-emoji" aria-hidden="true">↺</div>
+      <h3 class="reveal-headline rename-title" id="restartHeading" data-ui="restartTitle">End current round?</h3>
+      <p class="reveal-sub" data-ui="restartSub">Current progress and dealt words will be cleared and you’ll return to setup.</p>
+      <div class="modal-btn-row">
+        <button class="btn btn-ghost modal-btn" id="btnRestartCancel" type="button" data-ui="cancel">Cancel</button>
+        <button class="btn btn-red modal-btn" id="btnRestartConfirm" type="button" data-ui="restartConfirm">Back to Setup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help & Info Dialog -->
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-header">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" aria-label="Close">×</button>
+    </form>
+
+    <div class="guide-sections" id="guideContent">
+      <p id="guideIntro"></p>
+      <p id="guideHold"></p>
+      <p id="guideVote"></p>
+      <p id="guidePoster"></p>
+      <p id="guideLimits"></p>
+      <p id="guidePrivacy"></p>
+      <p id="guideShortcuts"></p>
+    </div>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates">Your browser checks for updates when you open this page.</p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="undercover-pass.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp">Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.</p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint">Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.</p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple">In Safari, tap Share → Add to Home Screen → Add.</p>
+    <h3>Android</h3>
+    <p data-text="installAndroid">In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.</p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author">TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.</p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps" aria-label="More apps by TaiOne (opens in a new tab)">More apps by TaiOne ↗</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
