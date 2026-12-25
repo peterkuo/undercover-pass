@@ -31,7 +31,9 @@
 - 本 App 目前尚未接 `from=webApps` R037 自動導流（待轉正打磨時再評估加入 `webApps/directory-view.js` 放行名單）。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- 將於發布驗收完成後透過 `webapp-kit/tools/catalog.mjs --add` / `--refresh` 登記 Local，並同步更新公開 `webApps`（含 `data-beta` 標籤、18 語系名稱與摘要、分類、`about/` 說明頁、`sitemap.xml`）。
+- **Local 測試清單（`webapp-kit/webApps.html`）**：已登記 `undercover-pass`（顯示名稱 `誰是臥底`，`v001`），並已刷新驗證。
+- **GitHub 公開清單（`webApps`）**：已於 `v112`（`9f9a836e0af96c97b2e14bdaa36f0a828379f4f6`）收錄為 `app46`（`data-beta`、18 語系名稱與摘要、雙語 SEO 介紹頁、OG SVG 卡、分類 `fun`、搜尋詞、`sitemap.xml`、離線單檔），`webApps/tools/verify.mjs` 36/36 PASS。
+- **R044 Sitemap 同步**：因本機對 `*.github.io` 連線逾時，回條顯示 `state: "pending", reason: "preflight-failed"`，待網路恢復時於 `webApps` 重跑 `node tools/publish.mjs` 即可補完。
 
 ## 本機預覽、測試、建置及發布指令
 ```sh
@@ -43,6 +45,8 @@ node tools/preview.mjs
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
 - 儲存庫：`https://github.com/peterkuo/undercover-pass`（公開，`main` 分支，GitHub Pages 根目錄 `/`）。
 - 正式網址：`https://peterkuo.github.io/undercover-pass/`。
+- 首發交付提交：`16a0e000e8a10164257be6d8ca4c788d70a9a4eb`（GitHub Pages deployment `8833749654`，`state: "success"`，`status: "built"`）。
+- 本機對 `https://peterkuo.github.io/undercover-pass/version.js` 直接 HTTP 探測逾時（本機環境問題，非 Pages 失敗）；建議使用者以手機或瀏覽器實測開啟。
 
 ## 統計、搜尋驗證及索引狀態
 - GoatCounter：`https://taione.goatcounter.com/count`，固定路徑 `/undercover-pass/`（只統計正式站頂層連線瀏覽，排除參數與離線使用）。
