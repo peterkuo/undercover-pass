@@ -123,7 +123,7 @@ body {
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   margin-inline-start: auto;
 }
 
@@ -348,7 +348,51 @@ body {
   color: var(--red-light);
 }
 
-/* Player Chips */
+/* Player Chips Toggle & Chips */
+.players-toggle {
+  width: 100%;
+  min-height: var(--tap-min);
+  margin-top: 8px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.players-toggle:hover {
+  border-color: var(--border-gold);
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--text-1);
+}
+
+.players-toggle-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  text-align: start;
+}
+
+.players-toggle-chevron {
+  flex: none;
+  transition: transform 0.18s ease;
+}
+
+.players-toggle[aria-expanded="true"] .players-toggle-chevron {
+  transform: rotate(180deg);
+}
+
 .player-chips {
   display: flex;
   flex-wrap: wrap;
@@ -462,12 +506,77 @@ body {
   color: var(--text-2);
 }
 
+.pack-card-custom-empty {
+  border-style: dashed;
+  border-color: rgba(245, 158, 11, 0.42);
+  background: rgba(245, 158, 11, 0.06);
+}
+
+.pack-card-custom-empty:hover {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: var(--gold);
+}
+
+.pack-card-slot {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.pack-card-slot .pack-card {
+  flex: 1;
+  min-width: 0;
+  padding-inline-end: 42px;
+}
+
+.pack-edit-btn {
+  position: absolute;
+  inset-inline-end: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: var(--tap-min);
+  width: var(--tap-min);
+  min-height: var(--tap-min);
+  height: var(--tap-min);
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.pack-edit-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--border-gold);
+  color: var(--gold-light);
+}
+
 /* Buttons */
 .setup-actions,
 .action-stack {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.action-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-compact {
+  min-height: 48px;
+  font-size: 13.5px;
+  padding: 8px 10px;
+  line-height: 1.25;
+  text-align: center;
 }
 
 .btn {
@@ -1016,10 +1125,22 @@ body {
 }
 
 .word-box-lbl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   font-size: 12px;
   font-weight: 700;
   color: var(--text-2);
   margin-bottom: 5px;
+}
+
+.word-box.civ .word-box-lbl svg {
+  color: var(--green-light);
+}
+
+.word-box.spy .word-box-lbl svg {
+  color: var(--red-light);
 }
 
 .word-box-val {
@@ -1027,6 +1148,57 @@ body {
   font-weight: 900;
   color: #FFFFFF;
   overflow-wrap: anywhere;
+}
+
+.roster-details {
+  padding: 0;
+  overflow: hidden;
+}
+
+.roster-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--tap-min);
+  padding: 10px 14px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.roster-summary::-webkit-details-marker {
+  display: none;
+}
+
+.roster-summary-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.roster-summary-title::before {
+  content: "▸";
+  font-size: 12px;
+  color: var(--gold-light);
+  transition: transform 0.16s ease;
+}
+
+.roster-details[open] .roster-summary-title::before {
+  transform: rotate(90deg);
+}
+
+.roster-summary .hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gold-light);
+  text-align: end;
+}
+
+.roster-details .roster-list {
+  padding: 0 12px 12px;
 }
 
 .roster-list {
@@ -1342,7 +1514,33 @@ dialog p {
   font-weight: 600;
 }
 
-/* Custom Word Pack inside Help */
+.custom-modal-card {
+  text-align: start;
+  max-width: 420px;
+  padding: 18px 18px 18px;
+}
+
+.custom-modal-head {
+  margin-bottom: 4px;
+}
+
+.custom-modal-meta {
+  min-height: 18px;
+  margin-bottom: 6px;
+}
+
+.help-custom-launch {
+  margin-block: 12px 14px;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.help-custom-launch .custom-btn {
+  width: 100%;
+}
+
+/* Custom Word Pack Styles */
 #customWords {
   margin-block: 12px 14px;
   border-top: 1px solid var(--line);
@@ -1552,23 +1750,26 @@ dialog pre {
   color: var(--text-2);
 }
 
-/* Toast */
+/* Toast (R098 Top Layer popover="manual") */
 .toast {
   position: fixed;
-  bottom: max(22px, env(safe-area-inset-bottom, 22px));
-  left: 50%;
+  inset: auto auto max(22px, env(safe-area-inset-bottom, 22px)) 50%;
+  margin: 0;
   transform: translateX(-50%) translateY(20px);
   width: max-content;
   max-width: min(calc(100vw - 32px), 440px);
   background: rgba(30, 26, 46, 0.96);
   border: 1px solid var(--border-gold);
   color: var(--text-1);
-  padding: 10px 18px;
+  padding: 10px 16px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 700;
   opacity: 0;
   pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   transition: opacity 0.2s ease, transform 0.2s ease;
   z-index: 120;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
@@ -1576,9 +1777,32 @@ dialog pre {
   overflow-wrap: anywhere;
 }
 
+.toast:popover-open {
+  display: inline-flex;
+}
+
 .toast.show {
   opacity: 1;
+  pointer-events: auto;
   transform: translateX(-50%) translateY(0);
+}
+
+.toast-undo {
+  flex: none;
+  min-height: 32px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-gold);
+  background: var(--gold-dim);
+  color: var(--gold-light);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.toast-undo:hover {
+  background: rgba(245, 158, 11, 0.28);
 }
 
 /* Global Error Escape Hatch */
@@ -1639,11 +1863,25 @@ dialog pre {
   font-size: 18px;
 }
 
+@media (max-width: 400px) {
+  .brand-name {
+    font-size: 15.5px;
+  }
+  .topbar-actions {
+    gap: 4px;
+  }
+  #language {
+    padding: 0 7px;
+    font-size: 13px;
+  }
+}
+
 @media (max-width: 370px) {
   .config-grid,
   .pack-grid,
   .words-compare,
-  .vote-grid {
+  .vote-grid,
+  .action-row-2 {
     grid-template-columns: 1fr;
   }
 }

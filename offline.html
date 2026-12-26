@@ -141,7 +141,7 @@ body {
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   margin-inline-start: auto;
 }
 
@@ -366,7 +366,51 @@ body {
   color: var(--red-light);
 }
 
-/* Player Chips */
+/* Player Chips Toggle & Chips */
+.players-toggle {
+  width: 100%;
+  min-height: var(--tap-min);
+  margin-top: 8px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.players-toggle:hover {
+  border-color: var(--border-gold);
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--text-1);
+}
+
+.players-toggle-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  text-align: start;
+}
+
+.players-toggle-chevron {
+  flex: none;
+  transition: transform 0.18s ease;
+}
+
+.players-toggle[aria-expanded="true"] .players-toggle-chevron {
+  transform: rotate(180deg);
+}
+
 .player-chips {
   display: flex;
   flex-wrap: wrap;
@@ -480,12 +524,77 @@ body {
   color: var(--text-2);
 }
 
+.pack-card-custom-empty {
+  border-style: dashed;
+  border-color: rgba(245, 158, 11, 0.42);
+  background: rgba(245, 158, 11, 0.06);
+}
+
+.pack-card-custom-empty:hover {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: var(--gold);
+}
+
+.pack-card-slot {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.pack-card-slot .pack-card {
+  flex: 1;
+  min-width: 0;
+  padding-inline-end: 42px;
+}
+
+.pack-edit-btn {
+  position: absolute;
+  inset-inline-end: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: var(--tap-min);
+  width: var(--tap-min);
+  min-height: var(--tap-min);
+  height: var(--tap-min);
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.pack-edit-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--border-gold);
+  color: var(--gold-light);
+}
+
 /* Buttons */
 .setup-actions,
 .action-stack {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.action-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-compact {
+  min-height: 48px;
+  font-size: 13.5px;
+  padding: 8px 10px;
+  line-height: 1.25;
+  text-align: center;
 }
 
 .btn {
@@ -1034,10 +1143,22 @@ body {
 }
 
 .word-box-lbl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   font-size: 12px;
   font-weight: 700;
   color: var(--text-2);
   margin-bottom: 5px;
+}
+
+.word-box.civ .word-box-lbl svg {
+  color: var(--green-light);
+}
+
+.word-box.spy .word-box-lbl svg {
+  color: var(--red-light);
 }
 
 .word-box-val {
@@ -1045,6 +1166,57 @@ body {
   font-weight: 900;
   color: #FFFFFF;
   overflow-wrap: anywhere;
+}
+
+.roster-details {
+  padding: 0;
+  overflow: hidden;
+}
+
+.roster-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--tap-min);
+  padding: 10px 14px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.roster-summary::-webkit-details-marker {
+  display: none;
+}
+
+.roster-summary-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.roster-summary-title::before {
+  content: "▸";
+  font-size: 12px;
+  color: var(--gold-light);
+  transition: transform 0.16s ease;
+}
+
+.roster-details[open] .roster-summary-title::before {
+  transform: rotate(90deg);
+}
+
+.roster-summary .hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gold-light);
+  text-align: end;
+}
+
+.roster-details .roster-list {
+  padding: 0 12px 12px;
 }
 
 .roster-list {
@@ -1360,7 +1532,33 @@ dialog p {
   font-weight: 600;
 }
 
-/* Custom Word Pack inside Help */
+.custom-modal-card {
+  text-align: start;
+  max-width: 420px;
+  padding: 18px 18px 18px;
+}
+
+.custom-modal-head {
+  margin-bottom: 4px;
+}
+
+.custom-modal-meta {
+  min-height: 18px;
+  margin-bottom: 6px;
+}
+
+.help-custom-launch {
+  margin-block: 12px 14px;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.help-custom-launch .custom-btn {
+  width: 100%;
+}
+
+/* Custom Word Pack Styles */
 #customWords {
   margin-block: 12px 14px;
   border-top: 1px solid var(--line);
@@ -1570,23 +1768,26 @@ dialog pre {
   color: var(--text-2);
 }
 
-/* Toast */
+/* Toast (R098 Top Layer popover="manual") */
 .toast {
   position: fixed;
-  bottom: max(22px, env(safe-area-inset-bottom, 22px));
-  left: 50%;
+  inset: auto auto max(22px, env(safe-area-inset-bottom, 22px)) 50%;
+  margin: 0;
   transform: translateX(-50%) translateY(20px);
   width: max-content;
   max-width: min(calc(100vw - 32px), 440px);
   background: rgba(30, 26, 46, 0.96);
   border: 1px solid var(--border-gold);
   color: var(--text-1);
-  padding: 10px 18px;
+  padding: 10px 16px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 700;
   opacity: 0;
   pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   transition: opacity 0.2s ease, transform 0.2s ease;
   z-index: 120;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
@@ -1594,9 +1795,32 @@ dialog pre {
   overflow-wrap: anywhere;
 }
 
+.toast:popover-open {
+  display: inline-flex;
+}
+
 .toast.show {
   opacity: 1;
+  pointer-events: auto;
   transform: translateX(-50%) translateY(0);
+}
+
+.toast-undo {
+  flex: none;
+  min-height: 32px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-gold);
+  background: var(--gold-dim);
+  color: var(--gold-light);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.toast-undo:hover {
+  background: rgba(245, 158, 11, 0.28);
 }
 
 /* Global Error Escape Hatch */
@@ -1657,11 +1881,25 @@ dialog pre {
   font-size: 18px;
 }
 
+@media (max-width: 400px) {
+  .brand-name {
+    font-size: 15.5px;
+  }
+  .topbar-actions {
+    gap: 4px;
+  }
+  #language {
+    padding: 0 7px;
+    font-size: 13px;
+  }
+}
+
 @media (max-width: 370px) {
   .config-grid,
   .pack-grid,
   .words-compare,
-  .vote-grid {
+  .vote-grid,
+  .action-row-2 {
     grid-template-columns: 1fr;
   }
 }
@@ -1681,11 +1919,16 @@ dialog pre {
     <header class="topbar">
       <div class="brand-group">
         <strong class="brand-name" id="brandName">Undercover Pass</strong>
-        <small class="release" dir="ltr"><span id="version">v004</span> by TaiOne</small>
+        <small class="release" dir="ltr"><span id="version">v005</span> by TaiOne</small>
       </div>
       <div class="topbar-actions">
-        <button class="icon-btn" id="btnRestartTop" type="button" aria-label="Restart game" title="Restart" hidden>↺</button>
-        <button class="icon-btn" id="btnSound" type="button" aria-label="Sound on" aria-pressed="true" title="Sound">🔊</button>
+        <button class="icon-btn" id="btnRestartTop" type="button" aria-label="Restart game" title="Restart" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <button class="icon-btn" id="btnSound" type="button" aria-label="Sound on" aria-pressed="true" title="Sound">
+          <svg id="iconSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="iconSoundOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+        </button>
         <select id="language" aria-label="Language"></select>
         <button class="icon-btn help-btn" id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
@@ -1728,7 +1971,15 @@ dialog pre {
             </div>
           </div>
 
-          <div class="player-chips" id="playerChips"></div>
+          <button class="players-toggle" id="btnTogglePlayers" type="button" aria-expanded="false" aria-controls="playerChips">
+            <span class="players-toggle-left">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span id="playersToggleLabel">Custom nicknames (Player 1–4)</span>
+            </span>
+            <svg class="players-toggle-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+
+          <div class="player-chips" id="playerChips" hidden></div>
         </div>
 
         <div class="panel">
@@ -1832,21 +2083,19 @@ dialog pre {
 
         <div class="words-compare">
           <div class="word-box civ">
-            <div class="word-box-lbl" data-ui="civWordLbl">🛡️ Civilian Word</div>
+            <div class="word-box-lbl">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+              <span data-ui="civWordLbl">Civilian Word</span>
+            </div>
             <div class="word-box-val" id="resCivWord">—</div>
           </div>
           <div class="word-box spy">
-            <div class="word-box-lbl" data-ui="spyWordLbl">🕵️ Undercover Word</div>
+            <div class="word-box-lbl">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              <span data-ui="spyWordLbl">Undercover Word</span>
+            </div>
             <div class="word-box-val" id="resSpyWord">—</div>
           </div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-label">
-            <span data-ui="fullRoster">Full Identity Reveal</span>
-            <span class="hint" id="awardMiniTag">🏆 MVP Ready</span>
-          </div>
-          <div class="roster-list" id="resultRoster"></div>
         </div>
 
         <div class="panel poster-wrap">
@@ -1858,19 +2107,29 @@ dialog pre {
         </div>
 
         <div class="action-stack">
-          <button class="btn btn-gold" id="btnDownloadPoster" type="button">
-            <span data-ui="savePoster">Save Poster (IG Story PNG)</span>
-          </button>
-          <button class="btn btn-ghost" id="btnSharePoster" type="button">
-            <span data-ui="sharePoster">Share Poster / Invite Friends</span>
-          </button>
-          <button class="btn btn-red" id="btnPlayAgain" type="button">
+          <button class="btn btn-gold" id="btnPlayAgain" type="button">
             <span data-ui="playAgain">Play Again (New Word)</span>
           </button>
+          <div class="action-row-2">
+            <button class="btn btn-ghost btn-compact" id="btnDownloadPoster" type="button">
+              <span data-ui="savePoster">Save Poster (IG Story PNG)</span>
+            </button>
+            <button class="btn btn-ghost btn-compact" id="btnSharePoster" type="button">
+              <span data-ui="sharePoster">Share Poster / Invite Friends</span>
+            </button>
+          </div>
           <button class="btn btn-subtle" id="btnBackSetup" type="button">
             <span data-ui="backSetup">Change Players / Pack</span>
           </button>
         </div>
+
+        <details class="panel roster-details" id="resultRosterDetails">
+          <summary class="roster-summary">
+            <span class="roster-summary-title" data-ui="fullRoster">Full Identity Reveal</span>
+            <span class="hint" id="awardMiniTag">🏆 MVP Ready</span>
+          </summary>
+          <div class="roster-list" id="resultRoster"></div>
+        </details>
       </section>
     </main>
   </div>
@@ -1912,6 +2171,25 @@ dialog pre {
     </div>
   </div>
 
+  <!-- Custom Word Pairs Modal -->
+  <div class="modal-backdrop" id="customModal" hidden role="dialog" aria-modal="true" aria-labelledby="customSummary">
+    <div class="reveal-modal custom-modal-card">
+      <div class="dialog-header custom-modal-head">
+        <h3 class="reveal-headline rename-title" id="customSummary" data-ui="customSummary">Custom Word Pairs (Optional)</h3>
+        <button class="icon-btn" id="btnCustomClose" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="custom-modal-meta">
+        <small id="customStatus" class="custom-status"></small>
+      </div>
+      <p id="customHint" class="custom-hint" data-ui="customHint"></p>
+      <textarea id="customInput" class="custom-textarea" rows="6" spellcheck="false" autocomplete="off"></textarea>
+      <div class="custom-actions">
+        <button id="btnCustomSave" class="custom-btn custom-btn-gold" type="button" data-ui="customApply">Save Custom Pack</button>
+        <button id="btnCustomClear" class="custom-btn" type="button" data-ui="customClear">Clear</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Help & Info Dialog -->
   <dialog id="helpDialog" aria-labelledby="guide">
     <form method="dialog" class="dialog-header">
@@ -1929,15 +2207,9 @@ dialog pre {
       <p id="guideShortcuts"></p>
     </div>
 
-    <details id="customWords">
-      <summary><span id="customSummary" data-ui="customSummary">Custom Word Pairs (Optional)</span> <small id="customStatus" class="custom-status"></small></summary>
-      <p id="customHint" class="custom-hint" data-ui="customHint"></p>
-      <textarea id="customInput" class="custom-textarea" rows="5" spellcheck="false" autocomplete="off"></textarea>
-      <div class="custom-actions">
-        <button id="btnCustomSave" class="custom-btn custom-btn-gold" type="button" data-ui="customApply">Save Custom Pack</button>
-        <button id="btnCustomClear" class="custom-btn" type="button" data-ui="customClear">Clear</button>
-      </div>
-    </details>
+    <div class="help-custom-launch">
+      <button id="btnOpenCustomFromHelp" class="custom-btn custom-btn-gold" type="button" data-ui="customSummary">Custom Word Pairs (Optional)</button>
+    </div>
 
     <p data-text="fixedVersion"></p>
 
@@ -1971,7 +2243,10 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button class="toast-undo" id="btnToastUndo" type="button" hidden>Undo</button>
+  </div>
 
   <div class="error-boundary" id="errorBoundary" role="alert" aria-live="assertive" hidden>
     <p class="error-boundary-msg" id="errorBoundaryMsg">Something unexpected happened. You can reload or reset saved settings.</p>
@@ -1982,7 +2257,7 @@ SOFTWARE.</pre></details>
     </div>
   </div>
 <script>
-const RELEASE = 'v004';
+const RELEASE = 'v005';
 </script>
 <script>
 'use strict';
@@ -2707,8 +2982,8 @@ const GAME_UI = {
     civWinSub: '臥底全數落網，今晚誰也騙不了你們！',
     spyWinTitle: '臥底陣營逆轉勝利！',
     spyWinSub: '影帝級演技完美潛伏，平民全體被耍得團團轉！',
-    civWordLbl: '🛡️ 平民詞',
-    spyWordLbl: '🕵️ 臥底詞',
+    civWordLbl: '平民詞',
+    spyWordLbl: '臥底詞',
     fullRoster: '全員身分揭曉',
     posterTitle: '今晚影帝結算戰報卡',
     savePoster: '儲存戰報海報（IG 限動 PNG）',
@@ -2764,6 +3039,13 @@ const GAME_UI = {
     customInvalid: '找不到有效詞組，請每行輸入「平民詞 / 臥底詞」',
     customPackName: '自訂詞組',
     customPackDesc: '{n} 組自訂私房題',
+    customPackEmpty: '點此輸入私房梗',
+    customEditAria: '編輯自訂詞組',
+    playersToggle: '自訂玩家暱稱（預設 玩家 1–{n}）',
+    playersToggleNamed: '自訂玩家暱稱（已改名 {c} 位）',
+    undo: '復原',
+    customRestored: '已復原 {n} 組自訂詞彙',
+    peekHoldLonger: '請長按卡片稍候一下再放開',
     packs: {
       nightmarket: ['台灣夜市美食', '珍奶、臭豆腐、胡椒餅'],
       party: ['喝酒聚會梗', '宿醉、斷片、乾杯宵夜'],
@@ -2777,10 +3059,10 @@ const GAME_UI = {
       ['開局設定。', '選擇 4–10 人與 1–2 位臥底（4 人局自動鎖定 1 位臥底以防死局），點選頭像膠囊可修改玩家暱稱，再挑選 6 大主題包（共 64 組）或「隨機混合」後按「發牌開局」。'],
       ['長按防偷窺傳機。', '依畫面提示把手機交給下一位玩家，', '長按牌面', '查看秘密詞彙，', '放開手指瞬間自動蓋牌', '；切回主畫面或來電中斷也會立即隱藏。看過詞後才會解鎖「傳給下一位」按鈕。'],
       ['討論與投票處決。', '系統會隨機指定本輪先手（可重抽）並內建 02:00 討論倒數。公開發言後，點選嫌疑人卡片鎖定目標，再按底部紅色按鈕處決並揭曉身分。'],
-      ['結算與 9:16 戰報海報。', '分出勝負後可查看雙詞對照與全員身分，自動頒發「最佳影帝／最雷臥底／最慘背鍋俠／金牌神探」，並以原生 Canvas 離線繪製 ', '720×1280 PNG 戰報海報', '供下載或直接分享至限時動態。'],
-      ['自訂詞組與語言。', '支援完整 18 語系遊戲介面；內建 64 組詞庫提供繁體中文、簡體中文與英文，其他語系預設使用英文詞庫，亦可展開下方「自訂詞組（選填）」匯入任何語言的專屬梗題。'],
-      ['音效、計時與裝置提醒。', '音效採 WebAudio 即時合成（不使用無聲音訊防休眠）。手機', '鎖屏、切換 App 或開啟靜音鍵', '時可能聽不到提示音；討論倒數以實際時間差計算，切回前景會顯示正確剩餘秒數。'],
-      ['隱私與本機儲存。', '本遊戲全程離線運作，零帳號、零伺服器。本機僅保存語言偏好、音效開關、開局設定與你自訂的詞組清單；', '當局發牌結果與秘密詞彙分配只在記憶體中', '，重新整理即清空。分享連結只帶出乾淨網址或當次海報圖片。']
+      ['結算與 9:16 戰報海報。', '分出勝負後可查看雙詞對照與全員身分，自動頒發「最佳影帝／最雷臥底／最慘背鍋俠／金牌神探」，並離線產生 ', '9:16 限時動態戰報圖', '供存檔或直接分享。'],
+      ['自訂詞組與語言。', '支援 18 語系介面；內建 64 組詞庫提供繁中、簡中與英文，也可直接點選主頁的', '「自訂詞組」卡片', '匯入任何語言的朋友圈私房梗。'],
+      ['音效與計時提醒。', '手機', '鎖屏、切換畫面或開啟靜音模式', '時可能聽不到提示音；討論倒數即使切出畫面也會準時計算，切回來立即顯示正確剩餘秒數。'],
+      ['隱私與本機儲存。', '全程離線運作，免登入、不上傳。本機僅記住語言、音效、開局人數與自訂詞組；', '當局秘密詞彙只保留在當次對局', '，重新整理即清空。分享連結只帶出乾淨網址或戰報圖。']
     ]
   },
   en: {
@@ -2830,8 +3112,8 @@ const GAME_UI = {
     civWinSub: 'Every undercover was exposed. Justice served!',
     spyWinTitle: 'Undercover Wins!',
     spyWinSub: 'Oscar-worthy acting! The civilians got totally played.',
-    civWordLbl: '🛡️ Civilian Word',
-    spyWordLbl: '🕵️ Undercover Word',
+    civWordLbl: 'Civilian Word',
+    spyWordLbl: 'Undercover Word',
     fullRoster: 'Full Identity Reveal',
     posterTitle: 'Tonight’s MVP Award Poster',
     savePoster: 'Save Poster (IG Story PNG)',
@@ -2887,6 +3169,13 @@ const GAME_UI = {
     customInvalid: 'No valid pairs found. Use “Word A / Word B” per line.',
     customPackName: 'Custom Pack',
     customPackDesc: '{n} custom pairs',
+    customPackEmpty: 'Tap to add inside jokes',
+    customEditAria: 'Edit custom word pairs',
+    playersToggle: 'Custom nicknames (Player 1–{n})',
+    playersToggleNamed: 'Player nicknames ({c} custom)',
+    undo: 'Undo',
+    customRestored: 'Restored {n} custom pairs',
+    peekHoldLonger: 'Hold the card a moment longer to confirm',
     packs: {
       nightmarket: ['Night Market', 'Boba, Stinky Tofu, Bun'],
       party: ['Party & Drinks', 'Hangover, Shots, Karaoke'],
@@ -2900,10 +3189,10 @@ const GAME_UI = {
       ['Quick setup. ', 'Choose 4–10 players and 1–2 undercovers (4-player games lock to 1 spy to prevent instant ties). Tap any player chip to rename, pick from 6 themed packs (64 pairs) or Random Mix, and press Deal Cards.'],
       ['Hold-to-peek handoff. ', 'Pass the phone to the named player. ', 'Hold the card', ' to view the secret word and ', 'release to hide it instantly', '. Switching apps or losing focus also hides the card immediately. The Next button unlocks only after peeking.'],
       ['Discussion & voting. ', 'Each round picks a random first speaker (with reroll) and offers a 02:00 discussion timer. Tap a suspect card to lock your choice, then press the red button to eliminate and reveal.'],
-      ['9:16 MVP poster. ', 'After the match ends, compare both secret words, see everyone’s role, and download or share a ', '720×1280 PNG Story poster', ' generated offline with HTML5 Canvas.'],
-      ['Custom words & languages. ', 'The game UI supports 18 languages. Built-in word pairs ship in English, Traditional Chinese, and Simplified Chinese (other locales fall back to English words) — or open ', 'Custom Word Pairs', ' below to paste inside jokes in any language.'],
-      ['Audio & timer limits. ', 'Sound effects are synthesized on demand with WebAudio (no silent keep-alive audio). ', 'Screen lock, switching apps, or mute mode', ' can silence alerts. The countdown uses real clock timestamps so remaining time stays accurate when returning.'],
-      ['Privacy & local storage. ', 'Everything runs offline with no accounts or servers. Only language, sound toggle, setup options, and your custom word list stay locally on this device. ', 'Active round assignments stay in memory only', ' and reset on reload. Shared links never contain private game data.']
+      ['9:16 MVP poster. ', 'After the match ends, compare both secret words, view everyone’s role, and save or share a ', '9:16 Story recap poster', ' created right on your device offline.'],
+      ['Custom words & languages. ', 'The game UI supports 18 languages. Built-in pairs ship in English, Traditional Chinese, and Simplified Chinese — or tap the ', 'Custom Pack', ' card on the setup screen to add inside jokes in any language.'],
+      ['Audio & timer tips. ', 'Sound alerts may be muted when your phone is ', 'locked, in silent mode, or switched to another app', '. The discussion timer still stays accurate when you return.'],
+      ['Privacy & local storage. ', 'Everything works offline with no accounts or uploads. Only language, sound, setup options, and your custom word list stay on this device. ', 'Active secret words clear on reload', ' and are never included in shared links.']
     ]
   },
   'zh-CN': {
@@ -2953,8 +3242,8 @@ const GAME_UI = {
     civWinSub: '卧底全数落网，今晚谁也骗不了你们！',
     spyWinTitle: '卧底阵营逆转胜利！',
     spyWinSub: '影帝级演技完美潜伏，平民全体被耍得团团转！',
-    civWordLbl: '🛡️ 平民词',
-    spyWordLbl: '🕵️ 卧底词',
+    civWordLbl: '平民词',
+    spyWordLbl: '卧底词',
     fullRoster: '全员身份揭晓',
     posterTitle: '今晚影帝结算战报卡',
     savePoster: '保存战报海报（9:16 PNG）',
@@ -3010,6 +3299,13 @@ const GAME_UI = {
     customInvalid: '未找到有效词组，请每行输入“平民词 / 卧底词”',
     customPackName: '自定义词组',
     customPackDesc: '{n} 组自备私房题',
+    customPackEmpty: '点此输入私房梗',
+    customEditAria: '编辑自定义词组',
+    playersToggle: '自定义玩家昵称（默认 玩家 1–{n}）',
+    playersToggleNamed: '自定义玩家昵称（已改名 {c} 位）',
+    undo: '撤销',
+    customRestored: '已恢复 {n} 组自定义词汇',
+    peekHoldLonger: '请长按卡片稍候一下再松开',
     packs: {
       nightmarket: ['台湾夜市美食', '珍奶、臭豆腐、胡椒饼'],
       party: ['喝酒聚会梗', '宿醉、断片、干杯宵夜'],
@@ -3023,10 +3319,10 @@ const GAME_UI = {
       ['开局设置。', '选择 4–10 人与 1–2 位卧底（4 人局自动锁定 1 位卧底以防死局），点选头像胶囊可修改玩家昵称，再挑选 6 大主题包（共 64 组）或“随机混合”后按“发牌开局”。'],
       ['长按防偷窥传机。', '依画面提示把手机交给下一位玩家，', '长按牌面', '查看秘密词汇，', '松开手指瞬间自动盖牌', '；切回主屏幕或失焦也会立即隐藏。看过词后才会解锁“传给下一位”按钮。'],
       ['讨论与投票处决。', '系统会随机指定本轮先手（可重抽）并内置 02:00 讨论倒计时。公开发言后，点选嫌疑人卡片锁定目标，再按底部红色按钮处决并揭晓身份。'],
-      ['结算与 9:16 战报海报。', '分出胜负后可查看双词对照与全员身份，自动颁发“最佳影帝／最雷卧底／最惨背锅侠／金牌神探”，并以原生 Canvas 离线绘制 ', '720×1280 PNG 战报海报', '供下载或直接分享。'],
-      ['自定义词组与语言。', '支持完整 18 语系游戏界面；内置 64 组词库提供繁体中文、简体中文与英文，也可展开下方“自定义词组（选填）”导入任意语言的专属梗题。'],
-      ['音效与计时提醒。', '音效采用 WebAudio 实时合成（不使用无声音频防休眠）。手机', '锁屏、切换应用或开启静音键', '时可能听不到提示音；倒计时以实际时间差计算，切回前台会显示正确剩余秒数。'],
-      ['隐私与本地存储。', '本游戏全程离线运行，零账号、零服务器。本地仅保存语言偏好、音效开关、开局设置与自定义词组清单；', '当前对局的发牌与秘密词汇分配仅存在内存中', '，刷新即清空。分享链接不包含任何私人对局数据。']
+      ['结算与 9:16 战报海报。', '分出胜负后可查看双词对照与全员身份，自动颁发“最佳影帝／最雷卧底／最惨背锅侠／金牌神探”，并离线生成 ', '9:16 战报海报图', '供保存或直接分享。'],
+      ['自定义词组与语言。', '支持 18 语系界面；内置 64 组词库提供繁中、简中与英文，也可直接点击主页的', '“自定义词组”卡片', '导入任意语言的私房梗。'],
+      ['音效与计时提醒。', '手机', '锁屏、切换应用或开启静音模式', '时可能听不到提示音；倒计时切出画面后仍会准时计算，切回即显示正确剩余秒数。'],
+      ['隐私与本地存储。', '全程离线运行，免登录、不上传。本地仅保存语言、音效、开局设置与自定义词组；', '当局秘密词汇仅保留在当次对局', '，刷新即清空。分享链接不含任何私人对局数据。']
     ]
   },
   ja: {
@@ -3076,8 +3372,8 @@ const GAME_UI = {
     civWinSub: 'スパイは全員捕まりました！',
     spyWinTitle: 'スパイチームの逆転勝利！',
     spyWinSub: '名演技で市民を完璧に欺きました！',
-    civWordLbl: '🛡️ 市民ワード',
-    spyWordLbl: '🕵️ スパイワード',
+    civWordLbl: '市民ワード',
+    spyWordLbl: 'スパイワード',
     fullRoster: '全員の正体発表',
     posterTitle: '今夜のMVPリザルトポスター',
     savePoster: 'ポスター保存（9:16 PNG）',
@@ -3133,6 +3429,13 @@ const GAME_UI = {
     customInvalid: '有効な組が見つかりません。「ワードA / ワードB」で入力してください',
     customPackName: 'カスタム',
     customPackDesc: '自作ワード {n} 組',
+    customPackEmpty: 'タップして自作お題を追加',
+    customEditAria: 'カスタムワードを編集',
+    playersToggle: 'ニックネーム設定（プレイヤー 1–{n}）',
+    playersToggleNamed: 'ニックネーム設定（{c}人変更済み）',
+    undo: '元に戻す',
+    customRestored: '{n}組のカスタムワードを復元しました',
+    peekHoldLonger: 'もう少し長く押したままにしてください',
     packs: {
       nightmarket: ['台湾屋台グルメ', 'タピオカ・臭豆腐'],
       party: ['飲み会ネタ', '二日酔い・カラオケ'],
@@ -3199,8 +3502,8 @@ const GAME_UI = {
     civWinSub: '모든 스파이를 찾아냈습니다!',
     spyWinTitle: '스파이 팀 역전승!',
     spyWinSub: '소름 돋는 연기로 시민들을 완벽히 속였습니다!',
-    civWordLbl: '🛡️ 시민 단어',
-    spyWordLbl: '🕵️ 스파이 단어',
+    civWordLbl: '시민 단어',
+    spyWordLbl: '스파이 단어',
     fullRoster: '전체 정체 공개',
     posterTitle: '오늘의 MVP 결과 포스터',
     savePoster: '포스터 저장 (9:16 PNG)',
@@ -3256,6 +3559,13 @@ const GAME_UI = {
     customInvalid: '올바른 단어 쌍이 없습니다. “단어A / 단어B” 형식으로 입력하세요.',
     customPackName: '커스텀 팩',
     customPackDesc: '직접 만든 {n}쌍',
+    customPackEmpty: '탭하여 나만의 단어 추가',
+    customEditAria: '사용자 지정 단어 편집',
+    playersToggle: '플레이어 닉네임 (플레이어 1–{n})',
+    playersToggleNamed: '플레이어 닉네임 ({c}명 변경됨)',
+    undo: '실행 취소',
+    customRestored: '사용자 지정 단어 {n}쌍을 복원했습니다',
+    peekHoldLonger: '카드를 조금 더 길게 누르세요',
     packs: {
       nightmarket: ['대만 야시장', '버블티·취두부·치킨'],
       party: ['술자리 게임', '숙취·노래방·야식'],
@@ -3322,8 +3632,8 @@ const GAME_UI = {
     civWinSub: '¡Todos los infiltrados fueron descubiertos!',
     spyWinTitle: '¡Ganan los infiltrados!',
     spyWinSub: '¡Actuación de Óscar! Engañaron a todos.',
-    civWordLbl: '🛡️ Civil',
-    spyWordLbl: '🕵️ Infiltrado',
+    civWordLbl: 'Civil',
+    spyWordLbl: 'Infiltrado',
     fullRoster: 'Identidades reveladas',
     posterTitle: 'Póster MVP de la noche',
     savePoster: 'Guardar póster (PNG 9:16)',
@@ -3379,6 +3689,13 @@ const GAME_UI = {
     customInvalid: 'Formato inválido. Usa «Palabra A / Palabra B» por línea.',
     customPackName: 'Personalizado',
     customPackDesc: '{n} pares propios',
+    customPackEmpty: 'Toca para añadir tus palabras',
+    customEditAria: 'Editar palabras personalizadas',
+    playersToggle: 'Nombres (Jugador 1–{n})',
+    playersToggleNamed: 'Nombres ({c} editados)',
+    undo: 'Deshacer',
+    customRestored: 'Se restauraron {n} pares personalizados',
+    peekHoldLonger: 'Mantén pulsada la tarjeta un instante más',
     packs: {
       nightmarket: ['Mercado nocturno', 'Té boba, tofu, baos'],
       party: ['Fiesta y copas', 'Resaca, karaoke, brindis'],
@@ -3445,8 +3762,8 @@ const GAME_UI = {
     civWinSub: 'Todos os infiltrados foram descobertos!',
     spyWinTitle: 'Vitória dos infiltrados!',
     spyWinSub: 'Atuação digna de Oscar!',
-    civWordLbl: '🛡️ Civil',
-    spyWordLbl: '🕵️ Infiltrado',
+    civWordLbl: 'Civil',
+    spyWordLbl: 'Infiltrado',
     fullRoster: 'Identidades reveladas',
     posterTitle: 'Pôster MVP da noite',
     savePoster: 'Salvar pôster (PNG 9:16)',
@@ -3502,6 +3819,13 @@ const GAME_UI = {
     customInvalid: 'Use “Palavra A / Palavra B” por linha.',
     customPackName: 'Personalizado',
     customPackDesc: '{n} pares próprios',
+    customPackEmpty: 'Toque para adicionar palavras',
+    customEditAria: 'Editar palavras personalizadas',
+    playersToggle: 'Apelidos (Jogador 1–{n})',
+    playersToggleNamed: 'Apelidos ({c} personalizados)',
+    undo: 'Desfazer',
+    customRestored: '{n} pares personalizados restaurados',
+    peekHoldLonger: 'Segure o cartão um pouco mais para confirmar',
     packs: {
       nightmarket: ['Feira noturna', 'Boba, tofu, petiscos'],
       party: ['Festa e bebidas', 'Ressaca, karaokê, brinde'],
@@ -3568,8 +3892,8 @@ const GAME_UI = {
     civWinSub: 'Tous les infiltrés sont démasqués !',
     spyWinTitle: 'Victoire de l’infiltré !',
     spyWinSub: 'Quel talent d’acteur !',
-    civWordLbl: '🛡️ Civil',
-    spyWordLbl: '🕵️ Infiltré',
+    civWordLbl: 'Civil',
+    spyWordLbl: 'Infiltré',
     fullRoster: 'Révélation des rôles',
     posterTitle: 'Affiche MVP de la soirée',
     savePoster: 'Enregistrer (PNG 9:16)',
@@ -3625,6 +3949,13 @@ const GAME_UI = {
     customInvalid: 'Format attendu : Mot A / Mot B par ligne.',
     customPackName: 'Perso',
     customPackDesc: '{n} paires perso',
+    customPackEmpty: 'Appuyez pour ajouter vos mots',
+    customEditAria: 'Modifier les mots personnalisés',
+    playersToggle: 'Pseudos (Joueur 1–{n})',
+    playersToggleNamed: 'Pseudos ({c} modifiés)',
+    undo: 'Annuler',
+    customRestored: '{n} paires personnalisées restaurées',
+    peekHoldLonger: 'Maintenez la carte un peu plus longtemps',
     packs: {
       nightmarket: ['Marché de nuit', 'Bubble tea, tofu, bao'],
       party: ['Soirée & verres', 'Karaoké, gueule de bois'],
@@ -3691,8 +4022,8 @@ const GAME_UI = {
     civWinSub: 'Alle Maulwürfe wurden enttarnt!',
     spyWinTitle: 'Maulwürfe gewinnen!',
     spyWinSub: 'Oscar-reifes Schauspiel!',
-    civWordLbl: '🛡️ Zivilwort',
-    spyWordLbl: '🕵️ Spionwort',
+    civWordLbl: 'Zivilwort',
+    spyWordLbl: 'Spionwort',
     fullRoster: 'Alle Rollen',
     posterTitle: 'MVP-Poster des Abends',
     savePoster: 'Poster speichern (PNG 9:16)',
@@ -3748,6 +4079,13 @@ const GAME_UI = {
     customInvalid: 'Bitte „Wort A / Wort B“ je Zeile eingeben.',
     customPackName: 'Eigene',
     customPackDesc: '{n} eigene Paare',
+    customPackEmpty: 'Tippen für eigene Wörter',
+    customEditAria: 'Eigene Wortpaare bearbeiten',
+    playersToggle: 'Spielernamen (Spieler 1–{n})',
+    playersToggleNamed: 'Spielernamen ({c} angepasst)',
+    undo: 'Rückgängig',
+    customRestored: '{n} eigene Paare wiederhergestellt',
+    peekHoldLonger: 'Karte etwas länger gedrückt halten',
     packs: {
       nightmarket: ['Nachtmarkt', 'Bubble Tea, Tofu, Bao'],
       party: ['Party & Drinks', 'Kater, Karaoke, Prost'],
@@ -3814,8 +4152,8 @@ const GAME_UI = {
     civWinSub: 'Tutti gli infiltrati smascherati!',
     spyWinTitle: 'Vincono gli infiltrati!',
     spyWinSub: 'Recitazione da Oscar!',
-    civWordLbl: '🛡️ Civile',
-    spyWordLbl: '🕵️ Infiltrato',
+    civWordLbl: 'Civile',
+    spyWordLbl: 'Infiltrato',
     fullRoster: 'Tutti i ruoli',
     posterTitle: 'Poster MVP della serata',
     savePoster: 'Salva poster (PNG 9:16)',
@@ -3871,6 +4209,13 @@ const GAME_UI = {
     customInvalid: 'Usa “Parola A / Parola B” per riga.',
     customPackName: 'Personalizzato',
     customPackDesc: '{n} coppie proprie',
+    customPackEmpty: 'Tocca per aggiungere parole',
+    customEditAria: 'Modifica parole personalizzate',
+    playersToggle: 'Nomi giocatori (Giocatore 1–{n})',
+    playersToggleNamed: 'Nomi giocatori ({c} modificati)',
+    undo: 'Annulla',
+    customRestored: '{n} coppie personalizzate ripristinate',
+    peekHoldLonger: 'Tieni premuta la carta un attimo in più',
     packs: {
       nightmarket: ['Mercato notturno', 'Boba, tofu, snack'],
       party: ['Festa e drink', 'Karaoke, brindisi'],
@@ -3937,8 +4282,8 @@ const GAME_UI = {
     civWinSub: 'Все шпионы разоблачены!',
     spyWinTitle: 'Победа шпионов!',
     spyWinSub: 'Актёрская игра уровня «Оскар»!',
-    civWordLbl: '🛡️ Мирное',
-    spyWordLbl: '🕵️ Шпионское',
+    civWordLbl: 'Мирное',
+    spyWordLbl: 'Шпионское',
     fullRoster: 'Все роли',
     posterTitle: 'Постер MVP вечера',
     savePoster: 'Сохранить (PNG 9:16)',
@@ -3994,6 +4339,13 @@ const GAME_UI = {
     customInvalid: 'Введите «Слово А / Слово Б» на каждой строке.',
     customPackName: 'Свой набор',
     customPackDesc: 'Своих пар: {n}',
+    customPackEmpty: 'Нажмите, чтобы добавить слова',
+    customEditAria: 'Изменить свои пары слов',
+    playersToggle: 'Имена игроков (Игрок 1–{n})',
+    playersToggleNamed: 'Имена игроков (изменено: {c})',
+    undo: 'Отменить',
+    customRestored: 'Восстановлено пар: {n}',
+    peekHoldLonger: 'Удерживайте карту чуть дольше',
     packs: {
       nightmarket: ['Ночной рынок', 'Бабл-ти, тофу, закуски'],
       party: ['Вечеринка', 'Тосты, караоке, похмелье'],
@@ -4060,8 +4412,8 @@ const GAME_UI = {
     civWinSub: 'Tüm ajanlar yakalandı!',
     spyWinTitle: 'Ajanlar kazandı!',
     spyWinSub: 'Oscar’lık oyunculuk!',
-    civWordLbl: '🛡️ Sivil',
-    spyWordLbl: '🕵️ Ajan',
+    civWordLbl: 'Sivil',
+    spyWordLbl: 'Ajan',
     fullRoster: 'Tüm roller',
     posterTitle: 'Gecenin MVP Posteri',
     savePoster: 'Posteri kaydet (PNG 9:16)',
@@ -4117,6 +4469,13 @@ const GAME_UI = {
     customInvalid: 'Satır başına “Kelime A / Kelime B” yazın.',
     customPackName: 'Özel',
     customPackDesc: '{n} özel çift',
+    customPackEmpty: 'Kendi kelimelerini ekle',
+    customEditAria: 'Özel kelimeleri düzenle',
+    playersToggle: 'Oyuncu adları (Oyuncu 1–{n})',
+    playersToggleNamed: 'Oyuncu adları ({c} özel)',
+    undo: 'Geri al',
+    customRestored: '{n} özel çift geri yüklendi',
+    peekHoldLonger: 'Onaylamak için karta biraz daha basılı tut',
     packs: {
       nightmarket: ['Gece pazarı', 'Boba, tofu, atıştırmalık'],
       party: ['Parti & içecek', 'Karaoke, şerefe'],
@@ -4183,8 +4542,8 @@ const GAME_UI = {
     civWinSub: 'تم كشف جميع الجواسيس!',
     spyWinTitle: 'فاز الجواسيس!',
     spyWinSub: 'تمثيل مذهل خدع الجميع!',
-    civWordLbl: '🛡️ المدنيون',
-    spyWordLbl: '🕵️ الجاسوس',
+    civWordLbl: 'المدنيون',
+    spyWordLbl: 'الجاسوس',
     fullRoster: 'كشف جميع الهويات',
     posterTitle: 'ملصق نجم السهرة',
     savePoster: 'حفظ الملصق (PNG 9:16)',
@@ -4240,6 +4599,13 @@ const GAME_UI = {
     customInvalid: 'استخدم «كلمة 1 / كلمة 2» لكل سطر.',
     customPackName: 'مخصص',
     customPackDesc: '{n} زوج مخصص',
+    customPackEmpty: 'اضغط لإضافة كلماتكم الخاصة',
+    customEditAria: 'تعديل الكلمات المخصصة',
+    playersToggle: 'أسماء اللاعبين (لاعب 1–{n})',
+    playersToggleNamed: 'أسماء اللاعبين ({c} مخصص)',
+    undo: 'تراجع',
+    customRestored: 'تمت استعادة {n} أزواج مخصصة',
+    peekHoldLonger: 'استمر بالضغط على البطاقة لحظة أطول',
     packs: {
       nightmarket: ['سوق الليل', 'بوبا، توفو، وجبات'],
       party: ['أجواء الحفلة', 'كاريوكي، سهر'],
@@ -4306,8 +4672,8 @@ const GAME_UI = {
     civWinSub: 'सभी जासूस पकड़े गए!',
     spyWinTitle: 'जासूस जीते!',
     spyWinSub: 'ज़बरदस्त अभिनय!',
-    civWordLbl: '🛡️ नागरिक',
-    spyWordLbl: '🕵️ जासूस',
+    civWordLbl: 'नागरिक',
+    spyWordLbl: 'जासूस',
     fullRoster: 'सभी की पहचान',
     posterTitle: 'आज का MVP पोस्टर',
     savePoster: 'पोस्टर सेव (PNG 9:16)',
@@ -4363,6 +4729,13 @@ const GAME_UI = {
     customInvalid: '“शब्द A / शब्द B” प्रति पंक्ति लिखें।',
     customPackName: 'कस्टम',
     customPackDesc: '{n} अपने जोड़े',
+    customPackEmpty: 'अपने शब्द जोड़ने के लिए टैप करें',
+    customEditAria: 'कस्टम शब्द संपादित करें',
+    playersToggle: 'खिलाड़ी के नाम (खिलाड़ी 1–{n})',
+    playersToggleNamed: 'खिलाड़ी के नाम ({c} बदले गए)',
+    undo: 'पूर्ववत करें',
+    customRestored: '{n} कस्टम जोड़े पुनर्स्थापित किए गए',
+    peekHoldLonger: 'पुष्टि के लिए कार्ड को थोड़ा और दबाए रखें',
     packs: {
       nightmarket: ['नाइट मार्केट', 'बोबा, टोफ़ू, स्नैक्स'],
       party: ['पार्टी & ड्रिंक्स', 'कराओके, मस्ती'],
@@ -4429,8 +4802,8 @@ const GAME_UI = {
     civWinSub: 'সব গুপ্তচর ধরা পড়েছে!',
     spyWinTitle: 'গুপ্তচরদের জয়!',
     spyWinSub: 'অসাধারণ অভিনয়!',
-    civWordLbl: '🛡️ নাগরিক',
-    spyWordLbl: '🕵️ গুপ্তচর',
+    civWordLbl: 'নাগরিক',
+    spyWordLbl: 'গুপ্তচর',
     fullRoster: 'সবার পরিচয়',
     posterTitle: 'আজকের MVP পোস্টার',
     savePoster: 'পোস্টার সেভ (PNG 9:16)',
@@ -4486,6 +4859,13 @@ const GAME_UI = {
     customInvalid: 'প্রতি লাইনে “শব্দ A / শব্দ B” লিখুন।',
     customPackName: 'কাস্টম',
     customPackDesc: '{n} নিজের জোড়া',
+    customPackEmpty: 'নিজের শব্দ যোগ করতে ট্যাপ করুন',
+    customEditAria: 'কাস্টম শব্দ সম্পাদনা করুন',
+    playersToggle: 'খেলোয়াড়ের নাম (খেলোয়াড় 1–{n})',
+    playersToggleNamed: 'খেলোয়াড়ের নাম ({c}টি বদলানো)',
+    undo: 'পূর্বাবস্থা',
+    customRestored: '{n}টি কাস্টম জোড়া পুনরুদ্ধার হয়েছে',
+    peekHoldLonger: 'নিশ্চিত করতে কার্ডটি আরেকটু ধরে রাখুন',
     packs: {
       nightmarket: ['নাইট মার্কেট', 'বোবা, টোফু, স্ন্যাক্স'],
       party: ['পার্টি ও পানীয়', 'কারাওকে, আড্ডা'],
@@ -4552,8 +4932,8 @@ const GAME_UI = {
     civWinSub: 'Semua penyamar terungkap!',
     spyWinTitle: 'Penyamar menang!',
     spyWinSub: 'Akting kelas Oscar!',
-    civWordLbl: '🛡️ Warga',
-    spyWordLbl: '🕵️ Penyamar',
+    civWordLbl: 'Warga',
+    spyWordLbl: 'Penyamar',
     fullRoster: 'Identitas lengkap',
     posterTitle: 'Poster MVP Malam Ini',
     savePoster: 'Simpan poster (PNG 9:16)',
@@ -4609,6 +4989,13 @@ const GAME_UI = {
     customInvalid: 'Gunakan format “Kata A / Kata B” per baris.',
     customPackName: 'Kustom',
     customPackDesc: '{n} pasang sendiri',
+    customPackEmpty: 'Ketuk untuk tambah kata sendiri',
+    customEditAria: 'Edit pasangan kata kustom',
+    playersToggle: 'Nama pemain (Pemain 1–{n})',
+    playersToggleNamed: 'Nama pemain ({c} diubah)',
+    undo: 'Urungkan',
+    customRestored: '{n} pasang kata kustom dipulihkan',
+    peekHoldLonger: 'Tahan kartu sedikit lebih lama',
     packs: {
       nightmarket: ['Pasar malam', 'Boba, tahu, camilan'],
       party: ['Pesta & nongkrong', 'Karaoke, begadang'],
@@ -4675,8 +5062,8 @@ const GAME_UI = {
     civWinSub: 'Toàn bộ gián điệp đã bị lộ!',
     spyWinTitle: 'Gián điệp thắng!',
     spyWinSub: 'Diễn xuất đỉnh cao!',
-    civWordLbl: '🛡️ Dân thường',
-    spyWordLbl: '🕵️ Gián điệp',
+    civWordLbl: 'Dân thường',
+    spyWordLbl: 'Gián điệp',
     fullRoster: 'Công bố vai trò',
     posterTitle: 'Poster MVP tối nay',
     savePoster: 'Lưu poster (PNG 9:16)',
@@ -4732,6 +5119,13 @@ const GAME_UI = {
     customInvalid: 'Dùng dạng “Từ A / Từ B” mỗi dòng.',
     customPackName: 'Tự tạo',
     customPackDesc: '{n} cặp riêng',
+    customPackEmpty: 'Chạm để thêm từ của nhóm bạn',
+    customEditAria: 'Sửa cặp từ tùy chỉnh',
+    playersToggle: 'Tên người chơi (Người chơi 1–{n})',
+    playersToggleNamed: 'Tên người chơi ({c} tùy chỉnh)',
+    undo: 'Hoàn tác',
+    customRestored: 'Đã khôi phục {n} cặp từ tùy chỉnh',
+    peekHoldLonger: 'Giữ thẻ lâu hơn một chút để xác nhận',
     packs: {
       nightmarket: ['Chợ đêm Đài Loan', 'Trà sữa, đậu hũ thối'],
       party: ['Tiệc tùng', 'Karaoke, say xỉn'],
@@ -4798,8 +5192,8 @@ const GAME_UI = {
     civWinSub: 'จับสายลับได้ครบทุกคน!',
     spyWinTitle: 'สายลับชนะ!',
     spyWinSub: 'การแสดงระดับออสการ์!',
-    civWordLbl: '🛡️ ชาวบ้าน',
-    spyWordLbl: '🕵️ สายลับ',
+    civWordLbl: 'ชาวบ้าน',
+    spyWordLbl: 'สายลับ',
     fullRoster: 'เฉลยบทบาททั้งหมด',
     posterTitle: 'โปสเตอร์ MVP คืนนี้',
     savePoster: 'บันทึกโปสเตอร์ (PNG 9:16)',
@@ -4855,6 +5249,13 @@ const GAME_UI = {
     customInvalid: 'ใช้รูปแบบ “คำ A / คำ B” ต่อบรรทัด',
     customPackName: 'คำของคุณ',
     customPackDesc: '{n} คู่ที่เพิ่มเอง',
+    customPackEmpty: 'แตะเพื่อเพิ่มคำของกลุ่มคุณ',
+    customEditAria: 'แก้ไขชุดคำกำหนดเอง',
+    playersToggle: 'ชื่อผู้เล่น (ผู้เล่น 1–{n})',
+    playersToggleNamed: 'ชื่อผู้เล่น (ตั้งชื่อแล้ว {c} คน)',
+    undo: 'เลิกทำ',
+    customRestored: 'กู้คืนชุดคำกำหนดเอง {n} คู่แล้ว',
+    peekHoldLonger: 'กดค้างที่การ์ดนานขึ้นอีกนิดเพื่อยืนยัน',
     packs: {
       nightmarket: ['ตลาดกลางคืน', 'ชานม เต้าหู้เหม็น'],
       party: ['ปาร์ตี้ & เครื่องดื่ม', 'คาราโอเกะ แฮงก์'],
@@ -4891,6 +5292,7 @@ let currentScreen = 'setup';
   const STORAGE_CUSTOM = 'undercover-pass:custom-pairs';
   const SETUP_SCHEMA_VERSION = 1;
   const TOAST_MS = 1800;
+  const PEEK_HOLD_MS = 250;
   const PUBLIC_URL = 'https://peterkuo.github.io/undercover-pass/';
   const ERROR_UI = {
     'zh-TW': ['發生未預期錯誤，可重新載入或重設設定。', '重新載入', '重設設定'],
@@ -4999,6 +5401,10 @@ let currentScreen = 'setup';
     win: () => {
       [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.24, 'triangle', 0.09, i * 0.09));
     },
+    timeUp: () => {
+      playTone(784, 0.14, 'triangle', 0.09, 0);
+      playTone(1046, 0.26, 'triangle', 0.1, 0.15);
+    },
     tick: () => playTone(880, 0.04, 'sine', 0.035)
   };
 
@@ -5026,7 +5432,8 @@ let currentScreen = 'setup';
     timerRunning: false,
     timerHandle: null,
     lastTickSec: null,
-    editingNameIdx: null
+    editingNameIdx: null,
+    playersExpanded: false
   };
 
   const $ = (id) => document.getElementById(id);
@@ -5051,13 +5458,45 @@ let currentScreen = 'setup';
   }
 
   let toastTimer = null;
-  function showToast(msg, durationMs = TOAST_MS) {
+  let toastHideTimer = null;
+  let toastUndoHandler = null;
+  function hideToast() {
     const el = $('toast');
     if (!el) return;
-    el.textContent = msg;
-    el.classList.add('show');
+    el.classList.remove('show');
+    toastUndoHandler = null;
+    const undoBtn = $('btnToastUndo');
+    if (undoBtn) undoBtn.hidden = true;
+    clearTimeout(toastHideTimer);
+    toastHideTimer = setTimeout(() => {
+      if (!el.classList.contains('show') && typeof el.hidePopover === 'function') {
+        try { el.hidePopover(); } catch { /* Already hidden */ }
+      }
+    }, 240);
+  }
+  function showToast(msg, durationMs = TOAST_MS, undoOpt = null) {
+    const el = $('toast');
+    if (!el) return;
+    const msgEl = $('toastMsg');
+    const undoBtn = $('btnToastUndo');
+    if (msgEl) msgEl.textContent = msg;
+    else el.textContent = msg;
+    toastUndoHandler = undoOpt && typeof undoOpt.onUndo === 'function' ? undoOpt.onUndo : null;
+    if (undoBtn) {
+      if (toastUndoHandler) {
+        undoBtn.textContent = undoOpt.label || u('undo');
+        undoBtn.hidden = false;
+      } else {
+        undoBtn.hidden = true;
+      }
+    }
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), durationMs);
+    clearTimeout(toastHideTimer);
+    if (typeof el.showPopover === 'function') {
+      try { el.showPopover(); } catch { /* Already open */ }
+    }
+    el.classList.add('show');
+    toastTimer = setTimeout(hideToast, durationMs);
   }
 
   let errorShown = false;
@@ -5223,6 +5662,7 @@ let currentScreen = 'setup';
 
     $('brandName').textContent = u('brandName');
     $('close').setAttribute('aria-label', t.close);
+    $('btnCustomClose').setAttribute('aria-label', t.close);
     $('help').setAttribute('aria-label', t.help);
     $('moreApps').setAttribute('aria-label', u('ariaMoreApps'));
     $('btnRestartTop').setAttribute('aria-label', u('ariaRestart'));
@@ -5249,7 +5689,8 @@ let currentScreen = 'setup';
   }
 
   function updateSoundUI() {
-    $('btnSound').textContent = state.soundEnabled ? '🔊' : '🔇';
+    $('iconSoundOn').hidden = !state.soundEnabled;
+    $('iconSoundOff').hidden = state.soundEnabled;
     $('btnSound').classList.toggle('muted', !state.soundEnabled);
     $('btnSound').setAttribute('aria-pressed', String(state.soundEnabled));
     $('btnSound').setAttribute('aria-label', state.soundEnabled ? u('ariaSoundOn') : u('ariaSoundOff'));
@@ -5321,7 +5762,9 @@ let currentScreen = 'setup';
 
     const chipsWrap = $('playerChips');
     chipsWrap.replaceChildren();
+    let namedCount = 0;
     for (let i = 0; i < state.playerCount; i++) {
+      if (state.customNames[i]) namedCount++;
       const name = getPlayerName(i);
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -5341,15 +5784,22 @@ let currentScreen = 'setup';
       chipsWrap.appendChild(btn);
     }
 
+    const toggleBtn = $('btnTogglePlayers');
+    toggleBtn.setAttribute('aria-expanded', String(state.playersExpanded));
+    chipsWrap.hidden = !state.playersExpanded;
+    $('playersToggleLabel').textContent = namedCount > 0
+      ? u('playersToggleNamed', { c: namedCount })
+      : u('playersToggle', { n: state.playerCount });
+
     const packMeta = (GAME_UI[state.uiLang] || GAME_UI.en).packs || GAME_UI.en.packs;
     const hasCustom = state.customPairs.length > 0;
     const packGrid = $('packGrid');
     packGrid.replaceChildren();
 
-    const makePackBtn = (key, emojiChar, label, descText, fullWidth = false) => {
+    const makePackBtn = (key, emojiChar, label, descText, extraClass = '') => {
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = 'pack-card' + (state.selectedPack === key ? ' selected' : '') + (fullWidth ? ' full' : '');
+      card.className = 'pack-card' + (state.selectedPack === key ? ' selected' : '') + (extraClass ? ' ' + extraClass : '');
       card.setAttribute('aria-pressed', String(state.selectedPack === key));
       const emoji = document.createElement('span');
       emoji.className = 'pack-emoji';
@@ -5376,25 +5826,60 @@ let currentScreen = 'setup';
 
     THEMED_PACK_KEYS.forEach((key) => {
       const [label, descText] = packMeta[key] || GAME_UI.en.packs[key];
-      packGrid.appendChild(makePackBtn(key, WORD_PACKS[key].emoji, label, descText, false));
+      packGrid.appendChild(makePackBtn(key, WORD_PACKS[key].emoji, label, descText));
     });
-    if (hasCustom) {
-      packGrid.appendChild(makePackBtn(
-        'custom',
-        '✨',
-        u('customPackName'),
-        u('customPackDesc', { n: state.customPairs.length }),
-        false
-      ));
-    }
+
     const [randLabel, randDescTpl] = packMeta.random || GAME_UI.en.packs.random;
     packGrid.appendChild(makePackBtn(
       'random',
       WORD_PACKS.random.emoji,
       randLabel,
-      randDescTpl.replace('{n}', String(totalBuiltIn)),
-      !hasCustom
+      randDescTpl.replace('{n}', String(totalBuiltIn))
     ));
+
+    if (hasCustom) {
+      const slot = document.createElement('div');
+      slot.className = 'pack-card-slot';
+      const customCard = makePackBtn(
+        'custom',
+        '✨',
+        u('customPackName'),
+        u('customPackDesc', { n: state.customPairs.length })
+      );
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'pack-edit-btn';
+      editBtn.setAttribute('aria-label', u('customEditAria'));
+      editBtn.title = u('customEditAria');
+      editBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+      editBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openCustomModal();
+      });
+      slot.append(customCard, editBtn);
+      packGrid.appendChild(slot);
+    } else {
+      const emptyCard = document.createElement('button');
+      emptyCard.type = 'button';
+      emptyCard.className = 'pack-card pack-card-custom-empty';
+      emptyCard.setAttribute('aria-haspopup', 'dialog');
+      const emoji = document.createElement('span');
+      emoji.className = 'pack-emoji';
+      emoji.setAttribute('aria-hidden', 'true');
+      emoji.textContent = '✨';
+      const info = document.createElement('span');
+      info.className = 'pack-info';
+      const name = document.createElement('span');
+      name.className = 'pack-name';
+      name.textContent = u('customPackName');
+      const desc = document.createElement('span');
+      desc.className = 'pack-desc';
+      desc.textContent = u('customPackEmpty');
+      info.append(name, desc);
+      emptyCard.append(emoji, info);
+      emptyCard.addEventListener('click', openCustomModal);
+      packGrid.appendChild(emptyCard);
+    }
   }
 
   // ==================== MODALS ====================
@@ -5438,6 +5923,17 @@ let currentScreen = 'setup';
 
   function closeRestartModal() {
     $('restartModal').hidden = true;
+  }
+
+  function openCustomModal() {
+    SFX.tap();
+    renderCustomWordsUI(true);
+    $('customModal').hidden = false;
+    setTimeout(() => $('customInput').focus(), 60);
+  }
+
+  function closeCustomModal() {
+    $('customModal').hidden = true;
   }
 
   // ==================== GAME FLOW ====================
@@ -5507,9 +6003,10 @@ let currentScreen = 'setup';
     }
   }
 
-  // Hold-to-Reveal Logic
+  // Hold-to-Reveal Logic (250ms hold threshold prevents accidental 1ms brush-unlock)
   const secretCard = $('secretCard');
   let isHolding = false;
+  let peekHoldTimer = null;
 
   function startPeek(e) {
     if (currentScreen !== 'pass') return;
@@ -5522,18 +6019,32 @@ let currentScreen = 'setup';
     if (navigator.vibrate) navigator.vibrate(15);
 
     if (!state.hasPeekedCurrent) {
-      state.hasPeekedCurrent = true;
-      $('btnNextPlayer').disabled = false;
-      const status = $('peekStatus');
-      status.textContent = u('peekedReady');
-      status.classList.add('ready');
+      clearTimeout(peekHoldTimer);
+      peekHoldTimer = setTimeout(() => {
+        peekHoldTimer = null;
+        if (!isHolding || currentScreen !== 'pass') return;
+        state.hasPeekedCurrent = true;
+        $('btnNextPlayer').disabled = false;
+        const status = $('peekStatus');
+        status.textContent = u('peekedReady');
+        status.classList.add('ready');
+        if (navigator.vibrate) navigator.vibrate(25);
+      }, PEEK_HOLD_MS);
     }
   }
 
   function endPeek(silent = false) {
     if (!isHolding) return;
     isHolding = false;
+    const releasedTooSoon = peekHoldTimer !== null && !state.hasPeekedCurrent;
+    clearTimeout(peekHoldTimer);
+    peekHoldTimer = null;
     secretCard.classList.remove('peeking');
+    if (releasedTooSoon && !silent && currentScreen === 'pass') {
+      const status = $('peekStatus');
+      status.textContent = u('peekHoldLonger');
+      status.classList.remove('ready');
+    }
     if (!silent) SFX.hide();
   }
 
@@ -5680,7 +6191,7 @@ let currentScreen = 'setup';
       stopTimer();
       state.timerSec = 0;
       updateTimerUI();
-      SFX.wrongCiv();
+      SFX.timeUp();
       showToast(u('toastTimeUp'));
       return;
     }
@@ -5718,6 +6229,8 @@ let currentScreen = 'setup';
 
     const award = computeAward();
     $('awardMiniTag').textContent = `${award.title}: ${award.player.name}`;
+    const rosterDetails = $('resultRosterDetails');
+    if (rosterDetails) rosterDetails.open = false;
 
     const roster = $('resultRoster');
     roster.replaceChildren();
@@ -5901,7 +6414,7 @@ let currentScreen = 'setup';
     });
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#8D86A6';
+    ctx.fillStyle = '#A39CBE';
     ctx.font = '600 19px system-ui, "Noto Sans TC", sans-serif';
     ctx.fillText(u('posterFooter'), W / 2, H - 72);
   }
@@ -6039,6 +6552,16 @@ let currentScreen = 'setup';
 
   $('btnStartGame').addEventListener('click', startGame);
   $('btnShareApp').addEventListener('click', () => { SFX.tap(); shareUrlOnly(); });
+  $('btnTogglePlayers').addEventListener('click', () => {
+    SFX.tap();
+    state.playersExpanded = !state.playersExpanded;
+    renderSetup();
+  });
+  $('btnToastUndo').addEventListener('click', () => {
+    const fn = toastUndoHandler;
+    hideToast();
+    if (fn) fn();
+  });
 
   $('btnNextPlayer').addEventListener('click', () => {
     SFX.tap();
@@ -6167,6 +6690,14 @@ let currentScreen = 'setup';
   $('restartModal').addEventListener('click', (e) => {
     if (e.target === $('restartModal')) closeRestartModal();
   });
+  $('customModal').addEventListener('click', (e) => {
+    if (e.target === $('customModal')) closeCustomModal();
+  });
+  $('btnCustomClose').addEventListener('click', closeCustomModal);
+  $('btnOpenCustomFromHelp').addEventListener('click', () => {
+    if (helpDialog.open) helpDialog.close();
+    openCustomModal();
+  });
   $('btnErrorClose').addEventListener('click', () => {
     $('errorBoundary').hidden = true;
     errorShown = false;
@@ -6184,6 +6715,7 @@ let currentScreen = 'setup';
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (!$('renameModal').hidden) closeRenameModal();
+      else if (!$('customModal').hidden) closeCustomModal();
       else if (!$('restartModal').hidden) closeRestartModal();
       else if (!$('revealModal').hidden) $('btnModalContinue').click();
       else if (!$('errorBoundary').hidden) {
@@ -6195,7 +6727,7 @@ let currentScreen = 'setup';
     const target = e.target;
     const isTyping = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable);
     if (!isTyping && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === '?') {
-      if (!helpDialog.open && $('renameModal').hidden && $('restartModal').hidden && $('revealModal').hidden) {
+      if (!helpDialog.open && $('renameModal').hidden && $('customModal').hidden && $('restartModal').hidden && $('revealModal').hidden) {
         e.preventDefault();
         $('help').click();
       }
@@ -6235,11 +6767,14 @@ let currentScreen = 'setup';
     saveSetup();
     renderCustomWordsUI(true);
     renderSetup();
+    closeCustomModal();
     showToast(u('customSaved', { n: pairs.length }));
   });
 
   $('btnCustomClear').addEventListener('click', () => {
     SFX.tap();
+    const prevPairs = state.customPairs.slice();
+    const prevPack = state.selectedPack;
     state.customPairs = [];
     if (state.selectedPack === 'custom') state.selectedPack = 'nightmarket';
     state.usedPairKeys = state.usedPairKeys.filter((k) => !k.startsWith('c:'));
@@ -6247,7 +6782,23 @@ let currentScreen = 'setup';
     saveSetup();
     renderCustomWordsUI(true);
     renderSetup();
-    showToast(u('customCleared'));
+    if (prevPairs.length > 0) {
+      showToast(u('customCleared'), 5000, {
+        label: u('undo'),
+        onUndo: () => {
+          SFX.tap();
+          state.customPairs = prevPairs;
+          state.selectedPack = prevPack;
+          writeStore(STORAGE_CUSTOM, prevPairs.map(([a, b]) => `${a} / ${b}`).join('\n'));
+          saveSetup();
+          renderCustomWordsUI(true);
+          renderSetup();
+          showToast(u('customRestored', { n: prevPairs.length }));
+        }
+      });
+    } else {
+      showToast(u('customCleared'));
+    }
   });
 
   const helpDialog = $('helpDialog');

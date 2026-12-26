@@ -1,7 +1,7 @@
 # Undercover Pass 專案交接
 
 ## 目標與使用情境
-- 產品：**Undercover Pass（誰是臥底・一機傳玩版）**，`v003` 正式版（R2 規範升級、UI 打磨與 CI）。
+- 產品：**Undercover Pass（誰是臥底・一機傳玩版）**，`v005` 正式版（依 `docs/REVIEW.md` 完成 Top 3 與關鍵體驗修繕）。
 - 情境：聚餐、酒館、露營現場只需一支手機即可 3 秒開局的防偷窺「誰是臥底」派對桌遊，零下載、零連線、零廣告、離線可玩。
 - 設計藍本：依 `webapp-kit` 最新規範（含 `d6540e5` 四層知識庫、穩健性底線、系列一致性與 GitHub Actions CI）於 `v002` 正式版基礎上升級打磨。
 
@@ -14,9 +14,9 @@
 - **無聲音訊防休眠**：絕不使用；WebAudio 僅在使用者互動時即時合成短音效。
 
 ## 檔案分工、資料保存、版本與快取機制
-- `index.html` / `style.css` / `app.js`：四畫面（設定／傳機看詞／討論處決／結算海報）＋ 3 彈窗（揭曉／改名／重開防誤觸）＋ `?` 說明對話框（含 `#customWords` 自訂詞組匯入）＋ 預設隱藏之全域錯誤逃生出口 `#errorBoundary`。
+- `index.html` / `style.css` / `app.js`：四畫面（設定／傳機看詞／討論處決／結算海報）＋ 4 彈窗（揭曉／改名／重開防誤觸／自訂詞組）＋ `?` 說明對話框 ＋ 預設隱藏之全域錯誤逃生出口 `#errorBoundary` ＋ Top Layer Toast（`popover="manual"`，支援 Undo）。
 - `locales.js`：18 語系共用殼層；`game-data.js`：64 組三語不重複詞庫（`zh-TW`/`zh-CN`/`en`）與完整 18 語系遊戲 UI。
-- `version.js`：`const RELEASE = 'v003';`（`index.html` 靜態預設版號亦同步為 `v003`）。
+- `version.js`：`const RELEASE = 'v005';`（`index.html` 靜態預設版號亦同步為 `v005`）。
 - `sw.js` / `site.js` / `download.js`：瀏覽器與獨立安裝版雙快取隔離（`manual` / `browser`），支援 **R037 `from=webApps`** 清參與強制瀏覽器更新語意，進行中阻止自動重載。
 - `localStorage` 鍵名皆具 `undercover-pass:` 前綴（`lang`、`sound`、`setup`、`custom-pairs`），一律透過 `readStore/writeStore/removeStore` 的 `try/catch` 單鍵讀寫以相容歷史版本隔離；`setup` 已帶 `schemaVersion: 1`（向下相容舊格式並安全降級損毀 JSON）；當局詞彙分配僅存記憶體。
 - `history/index.json` / `history/v002.html` / `history/v001.html`：已封存 `v002`（來源 `576ccd25f80c1f63b150c1ca612380445e617847`）與 `v001 · Beta`（來源 `48e0a5b270e8512ba6138cc300f0a707df130d8f`）。
@@ -27,8 +27,14 @@
 - `tools/verify.mjs` 精準放行 `moreApps` 連結並新增 R2 基準靜態守門；`tools/history.mjs` 正則隔離驗證通過。
 - 全數程式、圖示、18 語系文案與 64 組詞庫為專案自製，MIT 授權署名 `TaiOne`。
 
-## 本次更新的通用偏好與範本同步狀態（`v003`）
-- 2026-12-25：對齊 `webapp-kit` `d6540e5`（新規核對：`aa964bef6207`）：
+## 本次更新與歷史變更（`v004` → `v005`）
+- 2026-12-26（`v005`，依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕）：
+  1. **自訂詞組常駐搬進 `#packGrid`（2×4 齊整佈局）**：將「✨ 自訂詞組」固定放進題包格末格，無詞時顯示私房梗提示、點擊直接開啟獨立 `#customModal`；有詞時提供選取與獨立 44px 編輯鈕（非嵌套 `<button>`），並於清空時提供 5 秒 Toast Undo（R099）。
+  2. **結算頁重整與對比度補齊**：`#btnPlayAgain` 改為唯一主強調色 `.btn-gold` 並上移至按鈕列最頂端；`#btnDownloadPoster` 與 `#btnSharePoster` 並排為 2 欄 `.btn-ghost`；將重複的 `#resultRoster` 改為預設收合 `<details id="resultRosterDetails">` 省去 ~400px 捲動；同步修正 `drawPosterCanvas` 頁尾色碼 `#8D86A6` → `#A39CBE`。
+  3. **首屏緊湊、防誤觸與質感收斂**：設定頁 `#playerChips` 預設收合為單列 `#btnTogglePlayers`（確保 4–10 人在 390px 首屏可見 `#btnStartGame`）；`startPeek` 加入 `250ms` 長按門檻防止 1ms 手滑誤解鎖下一位（並同步更新 `tools/smoke.mjs`）；倒數歸零改為中性提示音 `SFX.timeUp()` 取代 `SFX.wrongCiv()`；`#btnSound`、`#btnRestartTop` 與雙詞標籤改用單色線條 SVG；白話化 `zh-TW`/`zh-CN`/`en` 的 `guide` 說明；`#toast` 加上 `popover="manual"`（R098）清零 `stability-lint` 警告。
+  4. 同步補齊 18 語系 7 組新 UI 鍵值並重建 `offline.html`（`v005`）。
+- 2026-12-25（`v004`）：補齊公開回饋連結 `#feedback`（`webApps/feedback/?app=undercover-pass`）與標準 18 語系 `sitemap.xml` / `robots.txt`。
+- 2026-12-25（`v003`）：對齊 `webapp-kit` `d6540e5`（新規核對：`aa964bef6207`）：
   1. `docs/KNOWLEDGE.md` 升級為四層黃金結構（願景／憲法／真人原話 → 給人看的技術真相 → 核心決策與踩坑 → 收件區），精簡 ≤ 150 行。
   2. 補齊 Open Graph meta（`og:type`、`og:title`、`og:description`、`og:url`、`og:image`）。
   3. 對齊共用 CSS Design Tokens（`--bg`、`--surface`、`--ink`、`--accent`、`--line`、`--radius`、`--tap-min: 44px`）、全部主要互動按鈕 ≥ 44×44px、`:focus-visible`、`@media (prefers-reduced-motion: reduce)`。
@@ -61,6 +67,11 @@ node tools/preview.mjs
 - Google Search Console 驗證標籤尚未設定。
 
 ## 已測項目與結果、實機待測項目
+- 2026-12-26 `v005` 自動化驗收（全部通過）：
+  - `node tools/prepare-preview.mjs`：產出 `Preview v005` 並重建 `offline.html`。
+  - `node --test tools/verify.mjs`：**21/21 PASS**。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs undercover-pass`：**0 error(s), 0 warn(s)**。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs undercover-pass`：**5/5 gates PASS**。
 - 2026-12-25 `v003` 自動化驗收（全部通過）：
   - `node --test tools/verify.mjs`：**21/21 PASS**（含新增 R2 基準守門、18 語系完整度、64 組詞庫、R037、R042、雙快取、GoatCounter 隱私、`history/v002.html` + `v001.html` 隔離與 `offline.html` 一致性）。
   - `node --check tools/smoke.mjs`：語法檢查 PASS。

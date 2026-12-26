@@ -1,6 +1,6 @@
 # undercover-pass 專案知識庫
 
-> 最後壓縮日期：2026-12-25（`v003` R2 規範升級與四層化）
+> 最後壓縮日期：2026-12-26（`v005` 評審團 Top 3 修繕）
 > 本檔為 `undercover-pass` 專案專屬知識（純標準 Markdown、隨專案 Git 保存，換任何 AI 皆可無痛接手；壓縮後 ≤ 150 行，不抄錄全域共通規範）。完整規則見 `../webapp-kit/docs/KNOWLEDGE.md`。
 
 ## ⚠️ 待裁決衝突／待確認是否過時
@@ -36,6 +36,7 @@
 ## ⭐ 第三層：核心決策與踩坑解法（按重要度排序）
 
 ### 關鍵決策（為何這樣做）
+- `2026-12-26`｜`v005` 評審團 Top 3 修繕｜自訂詞組常駐進 `#packGrid` 末格湊成 2×4 並改由獨立 `#customModal` 編輯（清空附 5 秒 Undo）；結算頁 `#btnPlayAgain` 改為唯一 `.btn-gold` 主鈕置頂、下載／分享並排、重複名單改預設收合 `<details>`；設定頁暱稱膠囊預設收合確保 4–10 人首屏露出發牌鈕；`startPeek` 採 `250ms` 長按門檻防誤觸、`#toast` 升級 `popover="manual"`（R098）。
 - `2026-12-25`｜`v003` R2 規範升級與 WCAG AA｜補齊 OG meta、共用 CSS Tokens（`--bg`/`--surface`/`--ink`/`--accent`/`--line`/`--radius`/`--tap-min: 44px`）、`prefers-reduced-motion`、`SETUP_SCHEMA_VERSION = 1`、全域錯誤逃生出口 `#errorBoundary`、1.8s Toast、`?`/`Esc` 快捷鍵與 CI workflow（`tools/smoke.mjs` + `.github/workflows/verify.yml`）。
 - `2026-12-25`｜`v002` 轉正與 R037 清單入口｜`sw.js`/`site.js`/`download.js` 辨認 `from=webApps` 強制走 `:browser` 快取並清參，不碰 `:manual` 安裝版；完成 64 組詞庫與 18 語系 UI，自 `v002` 移除 `Beta`。
 - `2026-12-25`｜陣營防呆｜4 人局鎖定 1 臥底，調為 2 臥底自動升至 5 人，避免開局即平手死局。

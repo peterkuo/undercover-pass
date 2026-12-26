@@ -123,13 +123,21 @@ async function runBrowserSmoke() {
     }));
     check(toastCheck.shown && toastCheck.startTop === shareTopBefore, '[desktop] share button toast missing or shifted layout');
 
-    // Core gameplay loop -> hold-to-peek -> vote -> reveal -> result poster
+    // Core gameplay loop -> hold-to-peek (250ms anti-brush threshold) -> vote -> reveal -> result poster
     await dPage.click('#btnPMinus'); // back to 4 players
+    const packCount = await dPage.evaluate(() => document.getElementById('packGrid').children.length);
+    check(packCount === 8, `[desktop] expected 8 pack grid cells (2x4 with custom), got ${packCount}`);
     await dPage.click('#btnStartGame');
+    // Quick 40ms tap should not unlock next player
+    await dPage.dispatchEvent('#secretCard', 'pointerdown', { pointerType: 'touch', button: 0 });
+    await dPage.waitForTimeout(40);
+    await dPage.dispatchEvent('#secretCard', 'pointerup');
+    check(await dPage.evaluate(() => document.getElementById('btnNextPlayer').disabled), '[desktop] brief brush should not unlock btnNextPlayer');
     for (let i = 0; i < 4; i++) {
       await dPage.dispatchEvent('#secretCard', 'pointerdown', { pointerType: 'touch', button: 0 });
       const peeking = await dPage.evaluate(() => document.getElementById('secretCard').classList.contains('peeking'));
       check(peeking, `[desktop] card did not reveal for player ${i + 1}`);
+      await dPage.waitForTimeout(280);
       await dPage.dispatchEvent('#secretCard', 'pointerup');
       await dPage.click('#btnNextPlayer');
     }

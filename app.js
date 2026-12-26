@@ -10,6 +10,7 @@ let currentScreen = 'setup';
   const STORAGE_CUSTOM = 'undercover-pass:custom-pairs';
   const SETUP_SCHEMA_VERSION = 1;
   const TOAST_MS = 1800;
+  const PEEK_HOLD_MS = 250;
   const PUBLIC_URL = 'https://peterkuo.github.io/undercover-pass/';
   const ERROR_UI = {
     'zh-TW': ['發生未預期錯誤，可重新載入或重設設定。', '重新載入', '重設設定'],
@@ -118,6 +119,10 @@ let currentScreen = 'setup';
     win: () => {
       [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.24, 'triangle', 0.09, i * 0.09));
     },
+    timeUp: () => {
+      playTone(784, 0.14, 'triangle', 0.09, 0);
+      playTone(1046, 0.26, 'triangle', 0.1, 0.15);
+    },
     tick: () => playTone(880, 0.04, 'sine', 0.035)
   };
 
@@ -145,7 +150,8 @@ let currentScreen = 'setup';
     timerRunning: false,
     timerHandle: null,
     lastTickSec: null,
-    editingNameIdx: null
+    editingNameIdx: null,
+    playersExpanded: false
   };
 
   const $ = (id) => document.getElementById(id);
@@ -170,13 +176,45 @@ let currentScreen = 'setup';
   }
 
   let toastTimer = null;
-  function showToast(msg, durationMs = TOAST_MS) {
+  let toastHideTimer = null;
+  let toastUndoHandler = null;
+  function hideToast() {
     const el = $('toast');
     if (!el) return;
-    el.textContent = msg;
-    el.classList.add('show');
+    el.classList.remove('show');
+    toastUndoHandler = null;
+    const undoBtn = $('btnToastUndo');
+    if (undoBtn) undoBtn.hidden = true;
+    clearTimeout(toastHideTimer);
+    toastHideTimer = setTimeout(() => {
+      if (!el.classList.contains('show') && typeof el.hidePopover === 'function') {
+        try { el.hidePopover(); } catch { /* Already hidden */ }
+      }
+    }, 240);
+  }
+  function showToast(msg, durationMs = TOAST_MS, undoOpt = null) {
+    const el = $('toast');
+    if (!el) return;
+    const msgEl = $('toastMsg');
+    const undoBtn = $('btnToastUndo');
+    if (msgEl) msgEl.textContent = msg;
+    else el.textContent = msg;
+    toastUndoHandler = undoOpt && typeof undoOpt.onUndo === 'function' ? undoOpt.onUndo : null;
+    if (undoBtn) {
+      if (toastUndoHandler) {
+        undoBtn.textContent = undoOpt.label || u('undo');
+        undoBtn.hidden = false;
+      } else {
+        undoBtn.hidden = true;
+      }
+    }
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), durationMs);
+    clearTimeout(toastHideTimer);
+    if (typeof el.showPopover === 'function') {
+      try { el.showPopover(); } catch { /* Already open */ }
+    }
+    el.classList.add('show');
+    toastTimer = setTimeout(hideToast, durationMs);
   }
 
   let errorShown = false;
@@ -342,6 +380,7 @@ let currentScreen = 'setup';
 
     $('brandName').textContent = u('brandName');
     $('close').setAttribute('aria-label', t.close);
+    $('btnCustomClose').setAttribute('aria-label', t.close);
     $('help').setAttribute('aria-label', t.help);
     $('moreApps').setAttribute('aria-label', u('ariaMoreApps'));
     $('btnRestartTop').setAttribute('aria-label', u('ariaRestart'));
@@ -368,7 +407,8 @@ let currentScreen = 'setup';
   }
 
   function updateSoundUI() {
-    $('btnSound').textContent = state.soundEnabled ? '🔊' : '🔇';
+    $('iconSoundOn').hidden = !state.soundEnabled;
+    $('iconSoundOff').hidden = state.soundEnabled;
     $('btnSound').classList.toggle('muted', !state.soundEnabled);
     $('btnSound').setAttribute('aria-pressed', String(state.soundEnabled));
     $('btnSound').setAttribute('aria-label', state.soundEnabled ? u('ariaSoundOn') : u('ariaSoundOff'));
@@ -440,7 +480,9 @@ let currentScreen = 'setup';
 
     const chipsWrap = $('playerChips');
     chipsWrap.replaceChildren();
+    let namedCount = 0;
     for (let i = 0; i < state.playerCount; i++) {
+      if (state.customNames[i]) namedCount++;
       const name = getPlayerName(i);
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -460,15 +502,22 @@ let currentScreen = 'setup';
       chipsWrap.appendChild(btn);
     }
 
+    const toggleBtn = $('btnTogglePlayers');
+    toggleBtn.setAttribute('aria-expanded', String(state.playersExpanded));
+    chipsWrap.hidden = !state.playersExpanded;
+    $('playersToggleLabel').textContent = namedCount > 0
+      ? u('playersToggleNamed', { c: namedCount })
+      : u('playersToggle', { n: state.playerCount });
+
     const packMeta = (GAME_UI[state.uiLang] || GAME_UI.en).packs || GAME_UI.en.packs;
     const hasCustom = state.customPairs.length > 0;
     const packGrid = $('packGrid');
     packGrid.replaceChildren();
 
-    const makePackBtn = (key, emojiChar, label, descText, fullWidth = false) => {
+    const makePackBtn = (key, emojiChar, label, descText, extraClass = '') => {
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = 'pack-card' + (state.selectedPack === key ? ' selected' : '') + (fullWidth ? ' full' : '');
+      card.className = 'pack-card' + (state.selectedPack === key ? ' selected' : '') + (extraClass ? ' ' + extraClass : '');
       card.setAttribute('aria-pressed', String(state.selectedPack === key));
       const emoji = document.createElement('span');
       emoji.className = 'pack-emoji';
@@ -495,25 +544,60 @@ let currentScreen = 'setup';
 
     THEMED_PACK_KEYS.forEach((key) => {
       const [label, descText] = packMeta[key] || GAME_UI.en.packs[key];
-      packGrid.appendChild(makePackBtn(key, WORD_PACKS[key].emoji, label, descText, false));
+      packGrid.appendChild(makePackBtn(key, WORD_PACKS[key].emoji, label, descText));
     });
-    if (hasCustom) {
-      packGrid.appendChild(makePackBtn(
-        'custom',
-        '✨',
-        u('customPackName'),
-        u('customPackDesc', { n: state.customPairs.length }),
-        false
-      ));
-    }
+
     const [randLabel, randDescTpl] = packMeta.random || GAME_UI.en.packs.random;
     packGrid.appendChild(makePackBtn(
       'random',
       WORD_PACKS.random.emoji,
       randLabel,
-      randDescTpl.replace('{n}', String(totalBuiltIn)),
-      !hasCustom
+      randDescTpl.replace('{n}', String(totalBuiltIn))
     ));
+
+    if (hasCustom) {
+      const slot = document.createElement('div');
+      slot.className = 'pack-card-slot';
+      const customCard = makePackBtn(
+        'custom',
+        '✨',
+        u('customPackName'),
+        u('customPackDesc', { n: state.customPairs.length })
+      );
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'pack-edit-btn';
+      editBtn.setAttribute('aria-label', u('customEditAria'));
+      editBtn.title = u('customEditAria');
+      editBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+      editBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openCustomModal();
+      });
+      slot.append(customCard, editBtn);
+      packGrid.appendChild(slot);
+    } else {
+      const emptyCard = document.createElement('button');
+      emptyCard.type = 'button';
+      emptyCard.className = 'pack-card pack-card-custom-empty';
+      emptyCard.setAttribute('aria-haspopup', 'dialog');
+      const emoji = document.createElement('span');
+      emoji.className = 'pack-emoji';
+      emoji.setAttribute('aria-hidden', 'true');
+      emoji.textContent = '✨';
+      const info = document.createElement('span');
+      info.className = 'pack-info';
+      const name = document.createElement('span');
+      name.className = 'pack-name';
+      name.textContent = u('customPackName');
+      const desc = document.createElement('span');
+      desc.className = 'pack-desc';
+      desc.textContent = u('customPackEmpty');
+      info.append(name, desc);
+      emptyCard.append(emoji, info);
+      emptyCard.addEventListener('click', openCustomModal);
+      packGrid.appendChild(emptyCard);
+    }
   }
 
   // ==================== MODALS ====================
@@ -557,6 +641,17 @@ let currentScreen = 'setup';
 
   function closeRestartModal() {
     $('restartModal').hidden = true;
+  }
+
+  function openCustomModal() {
+    SFX.tap();
+    renderCustomWordsUI(true);
+    $('customModal').hidden = false;
+    setTimeout(() => $('customInput').focus(), 60);
+  }
+
+  function closeCustomModal() {
+    $('customModal').hidden = true;
   }
 
   // ==================== GAME FLOW ====================
@@ -626,9 +721,10 @@ let currentScreen = 'setup';
     }
   }
 
-  // Hold-to-Reveal Logic
+  // Hold-to-Reveal Logic (250ms hold threshold prevents accidental 1ms brush-unlock)
   const secretCard = $('secretCard');
   let isHolding = false;
+  let peekHoldTimer = null;
 
   function startPeek(e) {
     if (currentScreen !== 'pass') return;
@@ -641,18 +737,32 @@ let currentScreen = 'setup';
     if (navigator.vibrate) navigator.vibrate(15);
 
     if (!state.hasPeekedCurrent) {
-      state.hasPeekedCurrent = true;
-      $('btnNextPlayer').disabled = false;
-      const status = $('peekStatus');
-      status.textContent = u('peekedReady');
-      status.classList.add('ready');
+      clearTimeout(peekHoldTimer);
+      peekHoldTimer = setTimeout(() => {
+        peekHoldTimer = null;
+        if (!isHolding || currentScreen !== 'pass') return;
+        state.hasPeekedCurrent = true;
+        $('btnNextPlayer').disabled = false;
+        const status = $('peekStatus');
+        status.textContent = u('peekedReady');
+        status.classList.add('ready');
+        if (navigator.vibrate) navigator.vibrate(25);
+      }, PEEK_HOLD_MS);
     }
   }
 
   function endPeek(silent = false) {
     if (!isHolding) return;
     isHolding = false;
+    const releasedTooSoon = peekHoldTimer !== null && !state.hasPeekedCurrent;
+    clearTimeout(peekHoldTimer);
+    peekHoldTimer = null;
     secretCard.classList.remove('peeking');
+    if (releasedTooSoon && !silent && currentScreen === 'pass') {
+      const status = $('peekStatus');
+      status.textContent = u('peekHoldLonger');
+      status.classList.remove('ready');
+    }
     if (!silent) SFX.hide();
   }
 
@@ -799,7 +909,7 @@ let currentScreen = 'setup';
       stopTimer();
       state.timerSec = 0;
       updateTimerUI();
-      SFX.wrongCiv();
+      SFX.timeUp();
       showToast(u('toastTimeUp'));
       return;
     }
@@ -837,6 +947,8 @@ let currentScreen = 'setup';
 
     const award = computeAward();
     $('awardMiniTag').textContent = `${award.title}: ${award.player.name}`;
+    const rosterDetails = $('resultRosterDetails');
+    if (rosterDetails) rosterDetails.open = false;
 
     const roster = $('resultRoster');
     roster.replaceChildren();
@@ -1020,7 +1132,7 @@ let currentScreen = 'setup';
     });
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#8D86A6';
+    ctx.fillStyle = '#A39CBE';
     ctx.font = '600 19px system-ui, "Noto Sans TC", sans-serif';
     ctx.fillText(u('posterFooter'), W / 2, H - 72);
   }
@@ -1158,6 +1270,16 @@ let currentScreen = 'setup';
 
   $('btnStartGame').addEventListener('click', startGame);
   $('btnShareApp').addEventListener('click', () => { SFX.tap(); shareUrlOnly(); });
+  $('btnTogglePlayers').addEventListener('click', () => {
+    SFX.tap();
+    state.playersExpanded = !state.playersExpanded;
+    renderSetup();
+  });
+  $('btnToastUndo').addEventListener('click', () => {
+    const fn = toastUndoHandler;
+    hideToast();
+    if (fn) fn();
+  });
 
   $('btnNextPlayer').addEventListener('click', () => {
     SFX.tap();
@@ -1286,6 +1408,14 @@ let currentScreen = 'setup';
   $('restartModal').addEventListener('click', (e) => {
     if (e.target === $('restartModal')) closeRestartModal();
   });
+  $('customModal').addEventListener('click', (e) => {
+    if (e.target === $('customModal')) closeCustomModal();
+  });
+  $('btnCustomClose').addEventListener('click', closeCustomModal);
+  $('btnOpenCustomFromHelp').addEventListener('click', () => {
+    if (helpDialog.open) helpDialog.close();
+    openCustomModal();
+  });
   $('btnErrorClose').addEventListener('click', () => {
     $('errorBoundary').hidden = true;
     errorShown = false;
@@ -1303,6 +1433,7 @@ let currentScreen = 'setup';
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (!$('renameModal').hidden) closeRenameModal();
+      else if (!$('customModal').hidden) closeCustomModal();
       else if (!$('restartModal').hidden) closeRestartModal();
       else if (!$('revealModal').hidden) $('btnModalContinue').click();
       else if (!$('errorBoundary').hidden) {
@@ -1314,7 +1445,7 @@ let currentScreen = 'setup';
     const target = e.target;
     const isTyping = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable);
     if (!isTyping && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === '?') {
-      if (!helpDialog.open && $('renameModal').hidden && $('restartModal').hidden && $('revealModal').hidden) {
+      if (!helpDialog.open && $('renameModal').hidden && $('customModal').hidden && $('restartModal').hidden && $('revealModal').hidden) {
         e.preventDefault();
         $('help').click();
       }
@@ -1354,11 +1485,14 @@ let currentScreen = 'setup';
     saveSetup();
     renderCustomWordsUI(true);
     renderSetup();
+    closeCustomModal();
     showToast(u('customSaved', { n: pairs.length }));
   });
 
   $('btnCustomClear').addEventListener('click', () => {
     SFX.tap();
+    const prevPairs = state.customPairs.slice();
+    const prevPack = state.selectedPack;
     state.customPairs = [];
     if (state.selectedPack === 'custom') state.selectedPack = 'nightmarket';
     state.usedPairKeys = state.usedPairKeys.filter((k) => !k.startsWith('c:'));
@@ -1366,7 +1500,23 @@ let currentScreen = 'setup';
     saveSetup();
     renderCustomWordsUI(true);
     renderSetup();
-    showToast(u('customCleared'));
+    if (prevPairs.length > 0) {
+      showToast(u('customCleared'), 5000, {
+        label: u('undo'),
+        onUndo: () => {
+          SFX.tap();
+          state.customPairs = prevPairs;
+          state.selectedPack = prevPack;
+          writeStore(STORAGE_CUSTOM, prevPairs.map(([a, b]) => `${a} / ${b}`).join('\n'));
+          saveSetup();
+          renderCustomWordsUI(true);
+          renderSetup();
+          showToast(u('customRestored', { n: prevPairs.length }));
+        }
+      });
+    } else {
+      showToast(u('customCleared'));
+    }
   });
 
   const helpDialog = $('helpDialog');
